@@ -266,6 +266,7 @@
         .slip-iframe-wrapper {
             position: relative;
             flex: 1 1 auto;
+            touch-action: pan-y pinch-zoom;
             width: 100%;
             height: 100%;
             background: #ffffff;
@@ -648,6 +649,41 @@
             document.getElementById('slipViewerImg').src = '';
             document.getElementById('slipViewerFrame').src = '';
         };
+
+        // Touch Swipe Support for Slip Viewer (Left/Right Finger Swipe)
+        (function initSlipSwipe() {
+            const slipWrapper = document.querySelector('.slip-iframe-wrapper');
+            if (!slipWrapper) return;
+            let touchStartX = 0;
+            let touchStartY = 0;
+
+            slipWrapper.addEventListener('touchstart', (e) => {
+                if (e.touches && e.touches.length === 1) {
+                    touchStartX = e.touches[0].clientX;
+                    touchStartY = e.touches[0].clientY;
+                }
+            }, { passive: true });
+
+            slipWrapper.addEventListener('touchend', (e) => {
+                if (!e.changedTouches || e.changedTouches.length === 0) return;
+                const touchEndX = e.changedTouches[0].clientX;
+                const touchEndY = e.changedTouches[0].clientY;
+                const diffX = touchEndX - touchStartX;
+                const diffY = touchEndY - touchStartY;
+
+                // Ensure horizontal swipe is dominant and exceeds 45px threshold
+                if (Math.abs(diffX) > 45 && Math.abs(diffX) > Math.abs(diffY)) {
+                    if (diffX < 0) {
+                        // Swipe Left -> Next
+                        window.navigateSlip(1);
+                    } else {
+                        // Swipe Right -> Previous
+                        window.navigateSlip(-1);
+                    }
+                }
+            }, { passive: true });
+        })();
+
 
         const accountFilter = document.getElementById('account-filter');
         const fromDateFilter = document.getElementById('from-date-filter');
