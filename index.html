@@ -386,6 +386,7 @@
                         <option value="Sharif A/C">Sharif A/C</option>
                         <option value="SAJID">SAJID</option>
                         <option value="RASHID DRIVER">RASHID DRIVER</option>
+                        <option value="Guests House">Guests House</option>
                     </select>
                     <button type="button" id="row-pdf-btn" class="pdf-btn">PDF</button>
                     <button type="button" id="row-jpg-btn" class="jpg-btn">JPG</button>
@@ -789,7 +790,7 @@
             const validYMD = [];
             allExpensesData.forEach(item => {
                 const rawAcc = item.expense.account ? item.expense.account.toLowerCase() : '';
-                if (rawAcc.includes('sharif') || rawAcc.includes('sajid') || rawAcc.includes('rashid driver')) return;
+                if (rawAcc.includes('sharif') || rawAcc.includes('sajid') || rawAcc.includes('rashid driver') || rawAcc.includes('guests house')) return;
                 const d = item.expense.date;
                 if (d && d !== 'no-date' && /^\d{4}-\d{2}-\d{2}$/.test(d)) validYMD.push(d);
             });
@@ -858,7 +859,8 @@
                 acc.includes('altaf rent a car') || acc.includes('altaf rent') ||
                 acc.includes('sharif a/c') || acc === 'sharif a/c' || acc.includes('sharif') ||
                 acc.includes('sajid') || acc === 'sajid' ||
-                acc.includes('rashid driver') || acc === 'rashid driver') {
+                acc.includes('rashid driver') || acc === 'rashid driver' ||
+                acc.includes('guests house') || acc === 'guests house') {
                 return false;
             }
             return true;
@@ -881,6 +883,7 @@
             if (selectedAccount === 'Sharif A/C') return acc === 'sharif a/c' || acc.includes('sharif a/c') || acc === 'sharif';
             if (selectedAccount === 'SAJID') return acc === 'sajid' || acc.includes('sajid');
             if (selectedAccount === 'RASHID DRIVER') return acc === 'rashid driver' || acc.includes('rashid driver');
+            if (selectedAccount === 'Guests House') return acc === 'guests house' || acc.includes('guests house');
             return false;
         }
 
@@ -1035,7 +1038,7 @@
                 if (!d || d === 'no-date') return;
                 const rawAccount = (item.expense.account ? item.expense.account.trim() : '');
                 const accLower = rawAccount.toLowerCase();
-                if (accLower.includes('sharif') || accLower.includes('sajid') || accLower.includes('rashid driver')) return;
+                if (accLower.includes('sharif') || accLower.includes('sajid') || accLower.includes('rashid driver') || accLower.includes('guests house')) return;
 
                 if (checkDateInRange(d, selectedYM, fromDateVal, toDateVal)) {
                     const matchedStandardAccount = allowedOrderedAccounts.find(targetAcc => isAccountMatch(rawAccount, targetAcc));
@@ -1096,7 +1099,7 @@
                 allExpensesData.forEach(item => {
                     const rawAcc = item.expense.account ? item.expense.account.trim() : '';
                     const accLower = rawAcc.toLowerCase();
-                    if (accLower.includes('sharif') || accLower.includes('sajid') || accLower.includes('rashid driver')) return;
+                    if (accLower.includes('sharif') || accLower.includes('sajid') || accLower.includes('rashid driver') || accLower.includes('guests house')) return;
                     const d = item.expense.date || '';
                     if (isAccountMatch(rawAcc, accName)) {
                         if (toDateVal) {
@@ -1435,7 +1438,7 @@
                 allExpensesData.forEach((item) => {
                     const rawAccount = item.expense.account ? item.expense.account.trim() : 'Musharaf Amanat';
                     const accLower = rawAccount.toLowerCase();
-                    if (accLower.includes('sharif') || accLower.includes('sajid') || accLower.includes('rashid driver') || accLower.includes('altaf rent')) return;
+                    if (accLower.includes('sharif') || accLower.includes('sajid') || accLower.includes('rashid driver') || accLower.includes('guests house') || accLower.includes('altaf rent')) return;
 
                     const desc = item.expense.desc ? item.expense.desc.trim() : '';
                     const itemDate = item.expense.date || '';
@@ -1614,7 +1617,7 @@
                     colThreeLabel = 'Remaining Charges';
                     firstColHeader = 'Charges';
                     secondColHeader = 'Pay';
-                } else if (selectedAccount === 'Sharif A/C' || selectedAccount === 'SAJID' || selectedAccount === 'RASHID DRIVER') {
+                } else if (selectedAccount === 'Sharif A/C' || selectedAccount === 'SAJID' || selectedAccount === 'RASHID DRIVER' || selectedAccount === 'Guests House' || selectedAccount === 'Guests House') {
                     colThreeLabel = 'Total Balance';
                 } else if (!isAcAccount(selectedAccount)) {
                     colTwoLabel = 'Total Return';
@@ -1647,7 +1650,7 @@
             const isAmanatTarget = (
                 selectedAccount === 'Farooq Shah Amanat' || selectedAccount === 'Musharaf Amanat' || 
                 selectedAccount === 'Altaf Rent A Car' || selectedAccount === 'Sharif A/C' || 
-                selectedAccount === 'SAJID' || selectedAccount === 'RASHID DRIVER'
+                selectedAccount === 'SAJID' || selectedAccount === 'RASHID DRIVER' || selectedAccount === 'Guests House'
             );
             let prevBalance = 0;
             let prevMonthName = '';
