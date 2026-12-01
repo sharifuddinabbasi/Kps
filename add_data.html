@@ -1116,8 +1116,7 @@
                 return acc === 'sharif a/c' || acc.includes('sharif a/c') || acc === 'sharif';
             } else if (selectedAccount === 'SAJID') {
                 return acc === 'sajid' || acc.includes('sajid');
-            } else if (selectedAccount === 'RASHID DRIVER' ||
-                    selectedAccount === 'Guests House') {
+            } else if (selectedAccount === 'RASHID DRIVER') {
                 return acc === 'rashid driver' || acc.includes('rashid driver');
             } else if (selectedAccount === 'Guests House') {
                 return acc === 'guests house' || acc.includes('guests house');
@@ -1431,7 +1430,7 @@
                     firstColHeader = 'Charges';
                     secondColHeader = 'Pay';
                 } else if (selectedAccount === 'Sharif A/C' || selectedAccount === 'SAJID' || selectedAccount === 'RASHID DRIVER' ||
-                    selectedAccount === 'Guests House' || selectedAccount === 'Guests House') {
+                    selectedAccount === 'Guests House') {
                     colOneLabel = 'Total Received';
                     colTwoLabel = 'Total Sent';
                     colThreeLabel = 'Total Balance';
