@@ -1384,7 +1384,7 @@
             currentAccountSlips = [];
 
             const selectedAccount = accountFilter.value;
-            const searchTerm = searchInput.value.trim().toLowerCase();
+            const searchTerm = searchInput.value.toLowerCase();
             const currentSelectedMonth = msMonthSelect ? msMonthSelect.value : 'all';
             const fromDateVal = fromDateFilter ? fromDateFilter.value : '';
             const toDateVal = toDateFilter ? toDateFilter.value : '';
@@ -1446,11 +1446,7 @@
                             if (prevBal !== 0) {
                                 let matchVirtual = true;
                                 if (searchTerm) {
-                                    matchVirtual = accName.toLowerCase().includes(searchTerm) ||
-                                                   vDesc.toLowerCase().includes(searchTerm) ||
-                                                   vDateFormatted.toLowerCase().includes(searchTerm) ||
-                                                   startOfCurrentMonth.toLowerCase().includes(searchTerm) ||
-                                                   String(prevBal).includes(searchTerm);
+                                    matchVirtual = vDesc.toLowerCase().includes(searchTerm);
                                 }
                                 if (matchVirtual) {
                                     searchTotalAmount += prevBal;
@@ -1503,20 +1499,10 @@
                         }
                     }
 
-                    const formattedDateDmy = formatDateToDMY(itemDate).toLowerCase();
-                    const rawDate = itemDate.toLowerCase();
-                    const isDateMatch = searchTerm && (formattedDateDmy.includes(searchTerm) || rawDate.includes(searchTerm));
-
-                    if (!isDateMatch && !checkDateInRange(itemDate, currentSelectedMonth, fromDateVal, toDateVal)) return;
+                    if (!checkDateInRange(itemDate, currentSelectedMonth, fromDateVal, toDateVal)) return;
 
                     if (searchTerm) {
-                        const matchSearch = rawAccount.toLowerCase().includes(searchTerm) || 
-                                            desc.toLowerCase().includes(searchTerm) ||
-                                            formattedDateDmy.includes(searchTerm) ||
-                                            rawDate.includes(searchTerm) ||
-                                            remarkText.toLowerCase().includes(searchTerm) ||
-                                            String(displayAmount).includes(searchTerm) ||
-                                            (isAmanatReturnRow && (`-${displayAmount}`).includes(searchTerm));
+                        const matchSearch = desc.toLowerCase().includes(searchTerm);
                         if (!matchSearch) return;
                     }
 
@@ -1714,7 +1700,7 @@
                     if (prevBalance !== 0) {
                         vDateFormatted = `01-${String(m).padStart(2, '0')}-${String(y).slice(-2)}`;
                         const vDesc = `Old dues Month of ${prevMonthName}`;
-                        if (!isSearchActive || !searchTerm || vDesc.toLowerCase().includes(searchTerm) || vDateFormatted.includes(searchTerm) || String(prevBalance).includes(searchTerm)) {
+                        if (!isSearchActive || !searchTerm || vDesc.toLowerCase().includes(searchTerm)) {
                             showVirtualRow = true;
                         }
                     }
@@ -1746,18 +1732,10 @@
                 const descText = expense.desc ? expense.desc.trim() : '';
 
                 if (isSearchActive) {
-                    const formattedDateDmy = formatDateToDMY(itemDate).toLowerCase();
-                    const rawDate = itemDate.toLowerCase();
-                    const isDateMatch = searchTerm && (formattedDateDmy.includes(searchTerm) || rawDate.includes(searchTerm));
-
-                    if (!isDateMatch && shouldFilterByMonth && !checkDateInRange(itemDate, activeMonth, fromDateVal, toDateVal)) return;
+                    if (shouldFilterByMonth && !checkDateInRange(itemDate, activeMonth, fromDateVal, toDateVal)) return;
 
                     if (searchTerm) {
-                        const matchSearch = descText.toLowerCase().includes(searchTerm) ||
-                                            formattedDateDmy.includes(searchTerm) ||
-                                            rawDate.includes(searchTerm) ||
-                                            String(recVal).includes(searchTerm) ||
-                                            String(sentVal).includes(searchTerm);
+                        const matchSearch = descText.toLowerCase().includes(searchTerm);
                         if (!matchSearch) return;
                     }
                 } else {
