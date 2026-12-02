@@ -1446,7 +1446,12 @@
                             if (prevBal !== 0) {
                                 let matchVirtual = true;
                                 if (searchTerm) {
-                                    matchVirtual = vDesc.toLowerCase().includes(searchTerm);
+                                    const cleanSearchNum = searchTerm.replace(/,/g, '').trim();
+                                    const matchAmt = cleanSearchNum !== '' && (
+                                        String(prevBal).includes(cleanSearchNum) ||
+                                        formatPlainNum(prevBal).toLowerCase().includes(searchTerm.trim())
+                                    );
+                                    matchVirtual = vDesc.toLowerCase().includes(searchTerm) || matchAmt;
                                 }
                                 if (matchVirtual) {
                                     searchTotalAmount += prevBal;
@@ -1502,7 +1507,13 @@
                     if (!checkDateInRange(itemDate, currentSelectedMonth, fromDateVal, toDateVal)) return;
 
                     if (searchTerm) {
-                        const matchSearch = desc.toLowerCase().includes(searchTerm);
+                        const cleanSearchNum = searchTerm.replace(/,/g, '').trim();
+                        const matchAmt = cleanSearchNum !== '' && (
+                            String(displayAmount).includes(cleanSearchNum) ||
+                            (isAmanatReturnRow && (`-${displayAmount}`).includes(cleanSearchNum)) ||
+                            formatPlainNum(displayAmount).toLowerCase().includes(searchTerm.trim())
+                        );
+                        const matchSearch = desc.toLowerCase().includes(searchTerm) || matchAmt;
                         if (!matchSearch) return;
                     }
 
@@ -1700,8 +1711,17 @@
                     if (prevBalance !== 0) {
                         vDateFormatted = `01-${String(m).padStart(2, '0')}-${String(y).slice(-2)}`;
                         const vDesc = `Old dues Month of ${prevMonthName}`;
-                        if (!isSearchActive || !searchTerm || vDesc.toLowerCase().includes(searchTerm)) {
+                        if (!isSearchActive || !searchTerm) {
                             showVirtualRow = true;
+                        } else {
+                            const cleanSearchNum = searchTerm.replace(/,/g, '').trim();
+                            const matchAmt = cleanSearchNum !== '' && (
+                                String(prevBalance).includes(cleanSearchNum) ||
+                                formatPlainNum(prevBalance).toLowerCase().includes(searchTerm.trim())
+                            );
+                            if (vDesc.toLowerCase().includes(searchTerm) || matchAmt) {
+                                showVirtualRow = true;
+                            }
                         }
                     }
                 }
@@ -1735,7 +1755,14 @@
                     if (shouldFilterByMonth && !checkDateInRange(itemDate, activeMonth, fromDateVal, toDateVal)) return;
 
                     if (searchTerm) {
-                        const matchSearch = descText.toLowerCase().includes(searchTerm);
+                        const cleanSearchNum = searchTerm.replace(/,/g, '').trim();
+                        const matchAmt = cleanSearchNum !== '' && (
+                            String(recVal).includes(cleanSearchNum) ||
+                            String(sentVal).includes(cleanSearchNum) ||
+                            formatPlainNum(recVal).toLowerCase().includes(searchTerm.trim()) ||
+                            formatPlainNum(sentVal).toLowerCase().includes(searchTerm.trim())
+                        );
+                        const matchSearch = descText.toLowerCase().includes(searchTerm) || matchAmt;
                         if (!matchSearch) return;
                     }
                 } else {
