@@ -1050,7 +1050,7 @@
                 const mIndex = parseInt(parts[1], 10) - 1;
                 const opt = document.createElement('option');
                 opt.value = ym;
-                opt.textContent = `${monthNames[mIndex]}${parts[0]}`;
+                opt.textContent = `${monthNames[mIndex]} ${parts[0]}`;
                 msMonthSelect.appendChild(opt);
             });
             const sysYM = getSystemCurrentYearMonth();
@@ -1117,7 +1117,7 @@
                 periodLabel = `${fStr} to ${tStr}`;
             } else if (selectedYM !== 'all') {
                 const parts = selectedYM.split('-');
-                periodLabel = `${monthNames[parseInt(parts[1], 10) - 1]}${parts[0]}`;
+                periodLabel = `${monthNames[parseInt(parts[1], 10) - 1]} ${parts[0]}`;
             }
 
             if (msTitle) msTitle.innerText = "CEO's Expenses Detail";
@@ -1456,14 +1456,16 @@
                                 if (matchVirtual) {
                                     searchTotalAmount += prevBal;
                                     matchCount++;
+                                    const isNegBal = prevBal < 0;
                                     const vRow = document.createElement('tr');
-                                    vRow.style.backgroundColor = '#fdfbf7';
+                                    vRow.style.backgroundColor = isNegBal ? '#fff5f5' : '#fdfbf7';
+                                    if (isNegBal) vRow.style.color = '#dc3545';
                                     vRow.innerHTML = `
                                         <td>${vDateFormatted}</td>
                                         <td style="text-align: left; font-weight: bold;">${accName}</td>
-                                        <td style="text-align: left; font-weight: bold; color: #555;">${vDesc}</td>
-                                        <td class="text-right" style="font-weight: bold; color: #007bff; white-space: nowrap;">${formatPlainNum(prevBal)}</td>
-                                        <td style="font-size: 9px; font-weight: bold; color: #333;">Amanat Rec.</td>
+                                        <td style="text-align: left; font-weight: bold; color: ${isNegBal ? '#dc3545' : '#555'};">${vDesc}</td>
+                                        <td class="text-right" style="font-weight: bold; color: ${isNegBal ? '#dc3545' : '#007bff'}; white-space: nowrap;">${formatPlainNum(prevBal)}</td>
+                                        <td style="font-size: 9px; font-weight: bold; color: ${isNegBal ? '#dc3545' : '#333'};">${isNegBal ? 'Amanat Return' : 'Amanat Rec.'}</td>
                                     `;
                                     expenseList.appendChild(vRow);
                                 }
@@ -1587,7 +1589,7 @@
                     monthLabel = `${fStr} to ${tStr}`;
                 } else if (ymVal !== 'all') {
                     const parts = ymVal.split('-');
-                    if (parts.length >= 2) monthLabel = `${monthNames[parseInt(parts[1], 10) - 1]}${parts[0]}`;
+                    if (parts.length >= 2) monthLabel = `${monthNames[parseInt(parts[1], 10) - 1]} ${parts[0]}`;
                 }
 
                 if (window._isDuesDrillDown) {
@@ -1728,15 +1730,18 @@
             }
 
             if (showVirtualRow) {
-                totalReceived += prevBalance;
+                const vRec = prevBalance > 0 ? prevBalance : 0;
+                const vSent = prevBalance < 0 ? Math.abs(prevBalance) : 0;
+                totalReceived += vRec;
+                totalSent += vSent;
                 const vRow = document.createElement('tr');
                 vRow.style.backgroundColor = '#fdfbf7';
                 vRow.innerHTML = `
                     <td>${count++}</td>
                     <td>${vDateFormatted}</td>
                     <td style="text-align: left; font-weight: bold; color: #555;">Old dues Month of ${prevMonthName}</td>
-                    <td class="text-right" style="font-weight: bold; white-space: nowrap;">${formatPlainNum(prevBalance)}</td>
-                    <td class="text-right" style="white-space: nowrap;">0</td>
+                    <td class="text-right" style="font-weight: bold; white-space: nowrap;">${formatPlainNum(vRec)}</td>
+                    <td class="text-right" style="font-weight: bold; white-space: nowrap;">${formatPlainNum(vSent)}</td>
                 `;
                 expenseList.appendChild(vRow);
             }

@@ -1641,7 +1641,10 @@
                 }
 
                 if (showVirtualRow) {
-                    totalReceived += prevBalance;
+                    const vRec = prevBalance > 0 ? prevBalance : 0;
+                    const vSent = prevBalance < 0 ? Math.abs(prevBalance) : 0;
+                    totalReceived += vRec;
+                    totalSent += vSent;
                     runningSubTotal += prevBalance;
                     const vRow = document.createElement('tr');
                     vRow.style.backgroundColor = '#fdfbf7';
@@ -1650,8 +1653,8 @@
                         <td>${vDateFormatted}</td>
                         <td class="desc-cell" style="font-weight: bold; color: #555;">Old dues Month of ${prevMonthName}</td>
                         <td>-</td>
-                        <td class="text-right" style="font-weight: bold;">${formatPlainNum(prevBalance)}</td>
-                        <td class="text-right">0</td>
+                        <td class="text-right" style="font-weight: bold;">${formatPlainNum(vRec)}</td>
+                        <td class="text-right" style="font-weight: bold;">${formatPlainNum(vSent)}</td>
                         <td class="text-right" style="font-weight: bold; color: #dc3545;">${formatPlainNum(runningSubTotal)}</td>
                         ${isAdminLoggedIn ? '<td class="action-col">-</td>' : ''}
                     `;
