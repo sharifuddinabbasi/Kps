@@ -241,6 +241,60 @@
             align-items: center;
             overflow: auto;
         }
+
+        .account-select-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            width: 100%;
+            margin-bottom: 8px;
+            flex-wrap: nowrap;
+        }
+        .account-select-group label {
+            font-size: clamp(11px, 0.7vw + 7px, 13px);
+            font-weight: bold;
+            color: #333;
+            white-space: nowrap;
+        }
+        .account-select {
+            flex: 1;
+            padding: 4px 8px;
+            font-size: clamp(12px, 0.8vw + 8px, 15px);
+            border-radius: 4px;
+            border: 1px solid #007bff;
+            background-color: #e9f5ff;
+            font-weight: bold;
+            color: #007bff;
+            cursor: pointer;
+            outline: none;
+        }
+        .gh-user-summary {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 6px;
+        }
+        .gh-user-card {
+            flex: 1 1 calc(33.333% - 6px);
+            min-width: 90px;
+            background: #eef6ff;
+            border: 1px solid #007bff;
+            border-radius: 6px;
+            padding: 5px 6px;
+            text-align: center;
+        }
+        .gh-user-card h4 {
+            margin: 0;
+            font-size: clamp(10px, 0.65vw + 6.5px, 12.5px);
+            color: #0056b3;
+            text-transform: uppercase;
+        }
+        .gh-user-card p {
+            margin: 2px 0 0 0;
+            font-size: clamp(12px, 0.85vw + 7px, 15px);
+            font-weight: bold;
+            color: #dc3545;
+        }
     </style>
 </head>
 <body>
@@ -256,6 +310,14 @@
                         <button type="button" id="row-jpg-btn" class="jpg-btn">JPG</button>
                         <button type="button" id="search-toggle-btn-top" class="search-toggle-btn">Search</button>
                     </div>
+                </div>
+
+                <div class="account-select-group">
+                    <label for="account-filter">Select Account:</label>
+                    <select id="account-filter" class="account-select">
+                        <option value="SAJID">SAJID</option>
+                        <option value="Guests House">Guests House</option>
+                    </select>
                 </div>
 
                 <div id="search-container" class="search-container">
@@ -277,6 +339,8 @@
                         <p id="total-balance">0</p>
                     </div>
                 </div>
+
+                <div id="guests-house-user-summary" class="gh-user-summary" style="display: none;"></div>
 
                 <div id="month-filter-container" class="controls-filter-row">
                     <div class="filter-line">
@@ -475,6 +539,9 @@
             document.getElementById('slipViewerFrame').src = '';
         };
 
+        const accountFilter = document.getElementById('account-filter');
+        const pageTitle = document.getElementById('page-title');
+        const guestsHouseUserSummary = document.getElementById('guests-house-user-summary');
         const monthFilter = document.getElementById('month-filter');
         const fromDateFilter = document.getElementById('from-date-filter');
         const toDateFilter = document.getElementById('to-date-filter');
@@ -532,13 +599,18 @@
             return `${yyyy}-${mm}`;
         }
 
-        function isAccountMatch(itemAccount) {
+        function isAccountMatch(itemAccount, selectedAccount) {
             const acc = itemAccount.toLowerCase().trim();
+            const target = (selectedAccount || (accountFilter ? accountFilter.value : 'SAJID'));
+            if (target === 'Guests House') {
+                return acc === 'guests house' || acc.includes('guests house');
+            }
             return acc === 'sajid' || acc.includes('sajid');
         }
 
         function populateMonthFilter() {
             if (!monthFilter) return;
+            const selectedAccount = accountFilter ? accountFilter.value : 'SAJID';
             const currentSelectedVal = monthFilter.value;
             const uniqueYearMonths = new Set();
 
@@ -546,7 +618,7 @@
                 const itemAccount = item.expense.account ? item.expense.account.toLowerCase() : '';
                 const d = item.expense.date;
 
-                if (isAccountMatch(itemAccount) && d && d !== 'no-date') {
+                if (isAccountMatch(itemAccount, selectedAccount) && d && d !== 'no-date') {
                     const parts = d.split('-');
                     if (parts.length >= 2) {
                         uniqueYearMonths.add(`${parts[0]}-${parts[1]}`);
@@ -673,8 +745,8 @@
         if (modalBtnAll) modalBtnAll.onclick = window.processExportAll;
         if (modalBtnCancel) modalBtnCancel.onclick = window.closeExportModal;
 
-        if (rowPdfBtn) rowPdfBtn.onclick = () => window.triggerDownload('table-container', 'SAJID', 'pdf');
-        if (rowJpgBtn) rowJpgBtn.onclick = () => window.triggerDownload('table-container', 'SAJID', 'jpg');
+        if (rowPdfBtn) rowPdfBtn.onclick = () => window.triggerDownload('table-container', (accountFilter ? accountFilter.value : 'SAJID').replace(/\s+/g, '_'), 'pdf');
+        if (rowJpgBtn) rowJpgBtn.onclick = () => window.triggerDownload('table-container', (accountFilter ? accountFilter.value : 'SAJID').replace(/\s+/g, '_'), 'jpg');
 
         function executeExport(fromSno, toSno) {
             const { elementId, fileName, format } = currentExportTarget;
@@ -685,11 +757,18 @@
 
         function downloadPDF(elementId, fileName, fromSno = null, toSno = null) {
             const element = document.getElementById(elementId);
-            mainExportTitle.innerText = `SAJID Detail`;
+            const selectedAccount = accountFilter ? accountFilter.value : 'SAJID';
+            mainExportTitle.innerText = `${selectedAccount} Detail`;
             
             const card1 = firstSummaryCards.cloneNode(true);
             card1.style.display = 'flex';
             exportSummaryHolder.appendChild(card1);
+
+            if (selectedAccount === 'Guests House' && guestsHouseUserSummary && guestsHouseUserSummary.style.display !== 'none') {
+                const ghClone = guestsHouseUserSummary.cloneNode(true);
+                ghClone.style.display = 'flex';
+                exportSummaryHolder.appendChild(ghClone);
+            }
 
             const rows = expenseList.querySelectorAll('tr');
             const hiddenRows = [];
@@ -725,11 +804,18 @@
 
         function downloadJPG(elementId, fileName, fromSno = null, toSno = null) {
             const element = document.getElementById(elementId);
-            mainExportTitle.innerText = `SAJID Detail`;
+            const selectedAccount = accountFilter ? accountFilter.value : 'SAJID';
+            mainExportTitle.innerText = `${selectedAccount} Detail`;
 
             const card1 = firstSummaryCards.cloneNode(true);
             card1.style.display = 'flex';
             exportSummaryHolder.appendChild(card1);
+
+            if (selectedAccount === 'Guests House' && guestsHouseUserSummary && guestsHouseUserSummary.style.display !== 'none') {
+                const ghClone = guestsHouseUserSummary.cloneNode(true);
+                ghClone.style.display = 'flex';
+                exportSummaryHolder.appendChild(ghClone);
+            }
 
             const rows = expenseList.querySelectorAll('tr');
             const hiddenRows = [];
@@ -772,6 +858,13 @@
         function renderData() {
             if (exportSummaryHolder) exportSummaryHolder.innerHTML = '';
             currentAccountSlips = [];
+            if (guestsHouseUserSummary) {
+                guestsHouseUserSummary.innerHTML = '';
+                guestsHouseUserSummary.style.display = 'none';
+            }
+
+            const selectedAccount = accountFilter ? accountFilter.value : 'SAJID';
+            if (pageTitle) pageTitle.innerText = `${selectedAccount} Detail`;
 
             const searchTerm = searchInput.value.trim().toLowerCase();
             const currentSelectedMonth = monthFilter ? monthFilter.value : 'all';
@@ -782,6 +875,7 @@
             let count = 1;
             let totalReceived = 0;
             let totalSent = 0;
+            const ghUserTotals = {};
 
             let prevBalance = 0;
             let prevMonthName = '';
@@ -805,7 +899,7 @@
                     allExpensesData.forEach(item => {
                         const itemAccount = item.expense.account ? item.expense.account.toLowerCase() : '';
                         const itemDate = item.expense.date || '';
-                        if (isAccountMatch(itemAccount)) {
+                        if (isAccountMatch(itemAccount, selectedAccount)) {
                             if (itemDate && itemDate < startOfCurrentMonth) {
                                 prevBalance += (Number(item.expense.received) || 0) - (Number(item.expense.sent) || 0);
                             }
@@ -837,7 +931,7 @@
                 const itemAccount = item.expense.account ? item.expense.account.toLowerCase() : '';
                 const itemDate = item.expense.date || '';
 
-                if (!isAccountMatch(itemAccount)) return;
+                if (!isAccountMatch(itemAccount, selectedAccount)) return;
 
                 if (!checkDateInRange(itemDate, currentSelectedMonth, fromDateVal, toDateVal)) {
                     return;
@@ -859,6 +953,19 @@
                 totalReceived += recVal;
                 totalSent += sentVal;
 
+                if (selectedAccount === 'Guests House' && descText) {
+                    const firstWord = descText.trim().split(/\s+/)[0];
+                    if (firstWord) {
+                        const key = firstWord.toLowerCase();
+                        const displayName = firstWord.charAt(0).toUpperCase() + firstWord.slice(1).toLowerCase();
+                        if (!ghUserTotals[key]) {
+                            ghUserTotals[key] = { name: displayName, rec: 0, sent: 0 };
+                        }
+                        ghUserTotals[key].rec += recVal;
+                        ghUserTotals[key].sent += sentVal;
+                    }
+                }
+
                 const slipUrl = formatDrivePreviewUrl(expense.slipUrl || expense.slip || '');
                 let amountDisplayText = '';
                 if (recVal > 0 && sentVal > 0) {
@@ -876,7 +983,7 @@
                     const slipIdx = currentAccountSlips.length;
                     currentAccountSlips.push({
                         url: slipUrl,
-                        accountTitle: 'SAJID',
+                        accountTitle: selectedAccount,
                         date: formatDateToDMY(expense.date),
                         desc: descText || 'Slip',
                         amount: amountDisplayText
@@ -898,6 +1005,22 @@
             totalReceivedDisplay.innerText = formatPlainNum(totalReceived);
             totalSentDisplay.innerText = formatPlainNum(totalSent);
             totalBalanceDisplay.innerText = formatPlainNum(totalReceived - totalSent);
+
+            if (selectedAccount === 'Guests House' && guestsHouseUserSummary) {
+                const users = Object.values(ghUserTotals);
+                if (users.length > 0) {
+                    users.forEach(u => {
+                        const card = document.createElement('div');
+                        card.className = 'gh-user-card';
+                        const valText = u.rec > 0
+                            ? `Rec: ${formatPlainNum(u.rec)} | Sent: ${formatPlainNum(u.sent)}`
+                            : formatPlainNum(u.sent);
+                        card.innerHTML = `<h4>${u.name}</h4><p>${valText}</p>`;
+                        guestsHouseUserSummary.appendChild(card);
+                    });
+                    guestsHouseUserSummary.style.display = 'flex';
+                }
+            }
         }
 
         onSnapshot(q, (snapshot) => {
@@ -919,6 +1042,15 @@
             renderData();
         });
 
+        if (accountFilter) {
+            accountFilter.addEventListener('change', () => {
+                if (fromDateFilter) fromDateFilter.value = '';
+                if (toDateFilter) toDateFilter.value = '';
+                isInitialLoad = true;
+                populateMonthFilter();
+                renderData();
+            });
+        }
         if (monthFilter) monthFilter.addEventListener('change', renderData);
         if (fromDateFilter) fromDateFilter.addEventListener('change', renderData);
         if (toDateFilter) toDateFilter.addEventListener('change', renderData);

@@ -275,6 +275,34 @@
             align-items: center;
             overflow: auto;
         }
+
+        .gh-user-summary {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 6px;
+        }
+        .gh-user-card {
+            flex: 1 1 calc(33.333% - 6px);
+            min-width: 90px;
+            background: #eef6ff;
+            border: 1px solid #007bff;
+            border-radius: 6px;
+            padding: 5px 6px;
+            text-align: center;
+        }
+        .gh-user-card h4 {
+            margin: 0;
+            font-size: clamp(10px, 0.65vw + 6.5px, 12.5px);
+            color: #0056b3;
+            text-transform: uppercase;
+        }
+        .gh-user-card p {
+            margin: 2px 0 0 0;
+            font-size: clamp(12px, 0.85vw + 7px, 15px);
+            font-weight: bold;
+            color: #dc3545;
+        }
     </style>
 </head>
 <body>
@@ -424,6 +452,7 @@
                         <p id="total-balance-2">0</p>
                     </div>
                 </div>
+                <div id="guests-house-user-summary" class="gh-user-summary" style="display: none;"></div>
                 <div id="loading" class="status">Loading data...</div>
             </div>
 
@@ -712,6 +741,7 @@
         const cardThreeLabel = document.getElementById('card-three-label');
         const firstSummaryCards = document.getElementById('first-summary-cards');
         const secondSummary = document.getElementById('second-summary');
+        const guestsHouseUserSummary = document.getElementById('guests-house-user-summary');
 
         const tableHeaderRow = document.getElementById('table-header-row');
         const expenseList = document.getElementById('expense-list');
@@ -1217,6 +1247,12 @@
             const card1 = firstSummaryCards.cloneNode(true);
             card1.style.display = 'flex';
             exportSummaryHolder.appendChild(card1);
+
+            if (accountFilter.value === 'Guests House' && guestsHouseUserSummary && guestsHouseUserSummary.style.display !== 'none') {
+                const ghClone = guestsHouseUserSummary.cloneNode(true);
+                ghClone.style.display = 'flex';
+                exportSummaryHolder.appendChild(ghClone);
+            }
         }
 
         function stampExportTime() {
@@ -1382,6 +1418,10 @@
         function renderData() {
             if (exportSummaryHolder) exportSummaryHolder.innerHTML = '';
             currentAccountSlips = [];
+            if (guestsHouseUserSummary) {
+                guestsHouseUserSummary.innerHTML = '';
+                guestsHouseUserSummary.style.display = 'none';
+            }
 
             const selectedAccount = accountFilter.value;
             const searchTerm = searchInput.value.toLowerCase();
@@ -1679,6 +1719,7 @@
             let count = 1;
             let totalReceived = 0;
             let totalSent = 0;
+            const ghUserTotals = {};
             const shouldFilterByMonth = !isExcludedFromMonthFilter(selectedAccount);
             const activeMonth = isDrillDownMode ? (drillDownSelectedYM || currentSelectedMonth) : currentSelectedMonth;
 
@@ -1777,6 +1818,19 @@
                 totalReceived += recVal;
                 totalSent += sentVal;
 
+                if (selectedAccount === 'Guests House' && descText) {
+                    const firstWord = descText.split(/\s+/)[0];
+                    if (firstWord) {
+                        const key = firstWord.toLowerCase();
+                        const displayName = firstWord.charAt(0).toUpperCase() + firstWord.slice(1).toLowerCase();
+                        if (!ghUserTotals[key]) {
+                            ghUserTotals[key] = { name: displayName, rec: 0, sent: 0 };
+                        }
+                        ghUserTotals[key].rec += recVal;
+                        ghUserTotals[key].sent += sentVal;
+                    }
+                }
+
                 const rawSlipUrl = expense.slipUrl || expense.slip || '';
                 const slipUrl = formatDrivePreviewUrl(rawSlipUrl);
                 
@@ -1818,6 +1872,22 @@
             totalReceivedDisplay.innerText = formatPlainNum(totalReceived);
             totalSentDisplay.innerText = formatPlainNum(totalSent);
             totalBalanceDisplay.innerText = formatPlainNum(totalReceived - totalSent);
+
+            if (selectedAccount === 'Guests House' && guestsHouseUserSummary) {
+                const users = Object.values(ghUserTotals);
+                if (users.length > 0) {
+                    users.forEach(u => {
+                        const card = document.createElement('div');
+                        card.className = 'gh-user-card';
+                        const valText = u.rec > 0
+                            ? `Rec: ${formatPlainNum(u.rec)} | Sent: ${formatPlainNum(u.sent)}`
+                            : formatPlainNum(u.sent);
+                        card.innerHTML = `<h4>${u.name}</h4><p>${valText}</p>`;
+                        guestsHouseUserSummary.appendChild(card);
+                    });
+                    guestsHouseUserSummary.style.display = 'flex';
+                }
+            }
 
             if (isDrillDownMode) {
                 drilldownBadgeAmount.innerText = window._isDuesDrillDown ? formatPlainNum(totalReceived - totalSent) : formatPlainNum(totalSent);
