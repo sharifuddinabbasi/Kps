@@ -270,30 +270,13 @@
         }
         .gh-user-summary {
             display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
-            margin-bottom: 6px;
+            flex-direction: column;
+            gap: 5px;
+            margin-bottom: 5px;
+            width: 100%;
         }
-        .gh-user-card {
-            flex: 1 1 calc(33.333% - 6px);
-            min-width: 90px;
-            background: #eef6ff;
-            border: 1px solid #007bff;
-            border-radius: 6px;
-            padding: 5px 6px;
-            text-align: center;
-        }
-        .gh-user-card h4 {
-            margin: 0;
-            font-size: clamp(10px, 0.65vw + 6.5px, 12.5px);
-            color: #0056b3;
-            text-transform: uppercase;
-        }
-        .gh-user-card p {
-            margin: 2px 0 0 0;
-            font-size: clamp(12px, 0.85vw + 7px, 15px);
-            font-weight: bold;
-            color: #dc3545;
+        .gh-user-summary .summary {
+            margin-bottom: 0;
         }
     </style>
 </head>
@@ -1010,13 +993,24 @@
                 const users = Object.values(ghUserTotals);
                 if (users.length > 0) {
                     users.forEach(u => {
-                        const card = document.createElement('div');
-                        card.className = 'gh-user-card';
-                        const valText = u.rec > 0
-                            ? `Rec: ${formatPlainNum(u.rec)} | Sent: ${formatPlainNum(u.sent)}`
-                            : formatPlainNum(u.sent);
-                        card.innerHTML = `<h4>${u.name}</h4><p>${valText}</p>`;
-                        guestsHouseUserSummary.appendChild(card);
+                        const userRow = document.createElement('div');
+                        userRow.className = 'summary';
+                        const uBal = u.rec - u.sent;
+                        userRow.innerHTML = `
+                            <div class="card received-card">
+                                <h3>${u.name} Received</h3>
+                                <p>${formatPlainNum(u.rec)}</p>
+                            </div>
+                            <div class="card sent-card">
+                                <h3>${u.name} Sent</h3>
+                                <p>${formatPlainNum(u.sent)}</p>
+                            </div>
+                            <div class="card balance-card">
+                                <h3>${u.name} Balance</h3>
+                                <p>${formatPlainNum(uBal)}</p>
+                            </div>
+                        `;
+                        guestsHouseUserSummary.appendChild(userRow);
                     });
                     guestsHouseUserSummary.style.display = 'flex';
                 }
