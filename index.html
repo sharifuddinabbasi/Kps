@@ -127,6 +127,9 @@
         tr.ms-clickable-row { cursor: pointer; transition: background-color 0.2s ease; }
         tr.ms-clickable-row:hover { background-color: #e2f0ff !important; }
         .ms-account-name-cell { text-align: left; font-weight: bold; color: #333 !important; text-decoration: none !important; letter-spacing: 0.2px; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 1px rgba(0, 0, 0, 0.2); }
+        .ms-account-subtext { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; width: 100%; font-size: clamp(9.5px, 0.65vw + 5.5px, 11.5px); font-weight: bold; margin-top: 3px; line-height: 1.2; text-shadow: none; }
+        .ms-subtext-desc { text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .ms-subtext-amt { text-align: right; white-space: nowrap; flex-shrink: 0; margin-left: auto; }
         .ms-table td.clickable-val { color: #dc3545 !important; font-weight: bold; font-size: clamp(13.5px, 0.9vw + 8px, 16px); text-align: right; cursor: pointer; text-decoration: none !important; letter-spacing: 0.2px; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8), 0 1px 2px rgba(220, 53, 69, 0.25); }
         .ms-dues-table-container { border: 1px solid #007bff; border-radius: 4px; overflow-x: auto; margin-bottom: 6px; margin-top: 15px; position: relative; z-index: 1; }
         .ms-dues-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
@@ -164,6 +167,7 @@
         .ms-jpg-boost-mode .ms-title { font-size: 34px !important; }
         .ms-jpg-boost-mode .ms-export-subtitle { font-size: 22px !important; }
         .ms-jpg-boost-mode .ms-table th, .ms-jpg-boost-mode .ms-table td { font-size: 27.5px !important; padding: 9px 8px !important; }
+        .ms-jpg-boost-mode .ms-account-subtext { font-size: 20px !important; margin-top: 4px !important; }
         .ms-jpg-boost-mode .ms-dues-table th, .ms-jpg-boost-mode .ms-dues-table td { font-size: 25px !important; padding: 8px 8px !important; }
         .ms-jpg-boost-mode .ms-table td.clickable-val, .ms-jpg-boost-mode .ms-dues-table td.dues-val { font-size: 29px !important; }
         .ms-jpg-boost-mode .ms-footer-wrapper { display: flex !important; width: 100% !important; background: transparent !important; box-shadow: none !important; }
@@ -1082,6 +1086,8 @@
             const accountExpenseMap = {};
             let totalMonthExpense = 0;
 
+            const accountFirstRecMap = {};
+
             allExpensesData.forEach(item => {
                 const d = item.expense.date;
                 if (!d || d === 'no-date') return;
@@ -1097,6 +1103,13 @@
                             accountExpenseMap[matchedStandardAccount] = (accountExpenseMap[matchedStandardAccount] || 0) + expAmount;
                             totalMonthExpense += expAmount;
                         }
+                        const recAmount = Number(item.expense.received) || 0;
+                        if (recAmount !== 0 && accountFirstRecMap[matchedStandardAccount] === undefined) {
+                            accountFirstRecMap[matchedStandardAccount] = {
+                                val: recAmount,
+                                desc: item.expense.desc ? item.expense.desc.trim() : ''
+                            };
+                        }
                     }
                 }
             });
@@ -1105,13 +1118,31 @@
             let sno = 1;
             allowedOrderedAccounts.forEach(acc => {
                 const expenseVal = accountExpenseMap[acc] || 0;
-                if (expenseVal > 0) {
+                const firstRec = accountFirstRecMap[acc];
+                if (expenseVal > 0 || (firstRec && firstRec.val !== 0)) {
+                    let subTextHtml = '';
+                    if (firstRec && firstRec.val !== 0) {
+                        const isPos = firstRec.val > 0;
+                        const colorCode = isPos ? '#28a745' : '#dc3545';
+                        const formattedAmt = isPos ? `+${formatPlainNum(firstRec.val)}` : `-${formatPlainNum(Math.abs(firstRec.val))}`;
+                        const labelText = firstRec.desc ? firstRec.desc : '';
+                        subTextHtml = `
+                            <div class="ms-account-subtext" style="color: ${colorCode};">
+                                <span class="ms-subtext-desc">${labelText}</span>
+                                <span class="ms-subtext-amt">${formattedAmt}</span>
+                            </div>
+                        `;
+                    }
+
                     const tr = document.createElement('tr');
                     tr.className = 'ms-clickable-row';
                     tr.title = `Click karein ${acc} ki details dekhne ke liye`;
                     tr.innerHTML = `
                         <td style="text-align: center; font-weight: bold; color: #333;">${sno++}</td>
-                        <td class="ms-account-name-cell">${acc}</td>
+                        <td class="ms-account-name-cell">
+                            <div>${acc}</div>
+                            ${subTextHtml}
+                        </td>
                         <td class="clickable-val">${formatPlainNum(expenseVal)}</td>
                     `;
                     tr.addEventListener('click', () => window.openAccountDetailsFromSummary(acc, selectedYM, false));
