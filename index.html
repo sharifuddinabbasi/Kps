@@ -1709,7 +1709,7 @@
             const isAmanatTarget = (
                 selectedAccount === 'Farooq Shah Amanat' || selectedAccount === 'Musharaf Amanat' || 
                 selectedAccount === 'Altaf Rent A Car' || selectedAccount === 'Sharif A/C' || 
-                selectedAccount === 'SAJID' || selectedAccount === 'RASHID DRIVER' || selectedAccount === 'Guests House'
+                selectedAccount === 'SAJID' || selectedAccount === 'RASHID DRIVER'
             );
             let prevBalance = 0;
             let prevMonthName = '';
@@ -1857,7 +1857,7 @@
             totalBalanceDisplay.innerText = formatPlainNum(totalReceived - totalSent);
 
             if (selectedAccount === 'Guests House' && guestsHouseUserSummary) {
-                const users = Object.values(ghUserTotals);
+                const users = Object.values(ghUserTotals).filter(u => (u.rec - u.sent) !== 0);
                 if (users.length > 0) {
                     users.forEach(u => {
                         const userRow = document.createElement('div');
