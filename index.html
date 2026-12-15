@@ -1104,10 +1104,11 @@
                             totalMonthExpense += expAmount;
                         }
                         const recAmount = Number(item.expense.received) || 0;
-                        if (recAmount !== 0 && accountFirstRecMap[matchedStandardAccount] === undefined) {
+                        const descStr = item.expense.desc ? item.expense.desc.trim() : '';
+                        if (accountFirstRecMap[matchedStandardAccount] === undefined) {
                             accountFirstRecMap[matchedStandardAccount] = {
                                 val: recAmount,
-                                desc: item.expense.desc ? item.expense.desc.trim() : ''
+                                desc: descStr
                             };
                         }
                     }
@@ -1119,9 +1120,10 @@
             allowedOrderedAccounts.forEach(acc => {
                 const expenseVal = accountExpenseMap[acc] || 0;
                 const firstRec = accountFirstRecMap[acc];
-                if (expenseVal > 0 || (firstRec && firstRec.val !== 0)) {
+                const hasSubEntry = firstRec && firstRec.val !== 0;
+                if (expenseVal > 0 || hasSubEntry) {
                     let subTextHtml = '';
-                    if (firstRec && firstRec.val !== 0) {
+                    if (hasSubEntry) {
                         const isPos = firstRec.val > 0;
                         const colorCode = isPos ? '#28a745' : '#dc3545';
                         const formattedAmt = isPos ? `+${formatPlainNum(firstRec.val)}` : `-${formatPlainNum(Math.abs(firstRec.val))}`;
