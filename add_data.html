@@ -17,29 +17,15 @@
     <style>
         * { box-sizing: border-box; }
         html, body { height: 100%; margin: 0; padding: 0; font-family: Arial, sans-serif; background-color: #f4f7f6; overflow: hidden; }
-        
         .container { display: flex; flex-direction: column; height: 100vh; max-width: 1000px; margin: 0 auto; background: #ffffff; padding: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); overflow-y: auto; position: relative; }
-        
         .fixed-header { flex-shrink: 0; background: #ffffff; padding-bottom: 6px; border-bottom: 2px solid #ddd; }
         .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; flex-wrap: wrap; gap: 6px; }
         h1 { color: #333; font-size: clamp(16px, 1vw + 10px, 21px); margin: 0; }
         .account-select { padding: 4px 8px; font-size: clamp(12px, 0.8vw + 8px, 15px); border-radius: 4px; border: 1px solid #007bff; background-color: #e9f5ff; font-weight: bold; color: #007bff; cursor: pointer; }
-        
-        .auth-btn {
-            padding: 4px 9px;
-            font-size: clamp(11px, 0.7vw + 7px, 13px);
-            border-radius: 4px;
-            border: none;
-            font-weight: bold;
-            cursor: pointer;
-            color: #fff;
-            background-color: #007bff;
-            transition: background 0.2s;
-        }
+        .auth-btn { padding: 4px 9px; font-size: clamp(11px, 0.7vw + 7px, 13px); border-radius: 4px; border: none; font-weight: bold; cursor: pointer; color: #fff; background-color: #007bff; transition: background 0.2s; }
         .auth-btn:hover { background-color: #0056b3; }
         .auth-btn.logged-in { background-color: #dc3545; }
         .auth-btn.logged-in:hover { background-color: #b02a37; }
-
         .summary { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 5px; }
         .card { flex: 1 1 calc(33.333% - 6px); min-width: 75px; padding: 5px 3px; border-radius: 6px; text-align: center; color: white; }
         .card.received-card { background-color: #28a745; }
@@ -47,350 +33,85 @@
         .card.balance-card { background-color: #dc3545; }
         .card h3 { margin: 0; font-size: clamp(9.5px, 0.6vw + 6px, 12px); text-transform: uppercase; }
         .card p { font-size: clamp(12px, 0.9vw + 7px, 15px); font-weight: bold; margin: 2px 0 0 0; word-break: break-word; }
-        
-        .controls-filter-row { 
-            display: flex; 
-            flex-direction: column; 
-            gap: 4px; 
-            margin: 4px 0; 
-            background: #f8faff; 
-            padding: 5px 6px; 
-            border-radius: 4px; 
-            border: 1px dashed #007bff; 
-        }
-        .filter-line { 
-            display: flex; 
-            align-items: center; 
-            gap: 5px; 
-            flex-wrap: nowrap;
-            width: 100%;
-        }
-        .controls-filter-row label { 
-            font-size: clamp(10.5px, 0.6vw + 7px, 13px); 
-            font-weight: bold; 
-            color: #333; 
-            white-space: nowrap; 
-            flex-shrink: 0;
-        }
-        .control-input { 
-            padding: 3px 4px; 
-            font-size: clamp(10.5px, 0.6vw + 7px, 13px); 
-            border-radius: 4px; 
-            border: 1px solid #007bff; 
-            background: #fff; 
-            color: #333; 
-            outline: none; 
-            flex: 1; 
-            min-width: 0;
-        }
-        .reset-filter-btn { 
-            background: #6c757d; 
-            color: #fff; 
-            border: none; 
-            padding: 3px 7px; 
-            border-radius: 3px; 
-            font-size: clamp(10.5px, 0.6vw + 7px, 13px); 
-            cursor: pointer; 
-            font-weight: bold; 
-            flex-shrink: 0; 
-        }
 
+        .amt-neg { color: #dc3545 !important; font-weight: bold; }
+        .amt-pos { color: #1e8e3e !important; font-weight: bold; }
+
+        .controls-filter-row { display: flex; flex-direction: column; gap: 4px; margin: 4px 0; background: #f8faff; padding: 5px 6px; border-radius: 4px; border: 1px dashed #007bff; }
+        .filter-line { display: flex; align-items: center; gap: 5px; flex-wrap: nowrap; width: 100%; }
+        .controls-filter-row label { font-size: clamp(10.5px, 0.6vw + 7px, 13px); font-weight: bold; color: #333; white-space: nowrap; flex-shrink: 0; }
+        .control-input { padding: 3px 4px; font-size: clamp(10.5px, 0.6vw + 7px, 13px); border-radius: 4px; border: 1px solid #007bff; background: #fff; color: #333; outline: none; flex: 1; min-width: 0; }
+        .reset-filter-btn { background: #6c757d; color: #fff; border: none; padding: 3px 7px; border-radius: 3px; font-size: clamp(10.5px, 0.6vw + 7px, 13px); cursor: pointer; font-weight: bold; flex-shrink: 0; }
         .scrollable-body { flex: 0 0 auto; height: 250px; overflow-y: auto; overflow-x: auto; margin-top: 6px; border-bottom: 1px solid #ddd; width: 100%; -webkit-overflow-scrolling: touch; }
-        
-        .scrollable-body.large-scroll { 
-            height: calc(100vh - 280px) !important;
-            max-height: calc(100vh - 280px) !important;
-            flex: 0 0 auto !important;
-            margin-bottom: 5px;
-            border: 1px solid #007bff;
-            border-radius: 4px;
-            overflow-x: auto !important;
-            overflow-y: auto !important;
-            -webkit-overflow-scrolling: touch;
-        }
-
+        .scrollable-body.large-scroll { height: calc(100vh - 280px) !important; max-height: calc(100vh - 280px) !important; flex: 0 0 auto !important; margin-bottom: 5px; border: 1px solid #007bff; border-radius: 4px; overflow-x: auto !important; overflow-y: auto !important; -webkit-overflow-scrolling: touch; }
         table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-        
-        table.scrollable-table { 
-            width: 100%;
-        }
-
-        @media (max-width: 768px) {
-            table.scrollable-table { 
-                min-width: 480px !important; 
-            }
-        }
-        
+        table.scrollable-table { width: 100%; }
+        @media (max-width: 768px) { table.scrollable-table { min-width: 480px !important; } }
         th, td { border: 1px solid #ddd; padding: clamp(4px, 0.4vw + 2px, 6px) 2px; text-align: center; font-size: clamp(9.5px, 0.6vw + 6px, 12px); white-space: normal; overflow: hidden; vertical-align: middle; word-wrap: break-word; }
         th { background-color: #f2f2f2; font-weight: bold; position: sticky; top: 0; z-index: 10; line-height: 1.1; }
         tr:nth-child(even) { background-color: #f9f9f9; }
         tbody tr { height: clamp(28px, 1vw + 22px, 36px); }
         td.clickable-val { cursor: pointer; font-weight: bold; color: #007bff; }
         td.clickable-val:hover { background-color: #e2f0ff; text-decoration: underline; }
-        
         td.editable-cell { cursor: pointer; position: relative; }
         td.editable-cell:hover { background-color: #f0f7ff; }
-        .inline-edit-input {
-            width: 100% !important;
-            height: 100% !important;
-            padding: 3px 2px !important;
-            border: 2px solid #007bff !important;
-            border-radius: 2px !important;
-            font-size: inherit !important;
-            font-family: inherit !important;
-            background: #ffffff !important;
-            color: #000 !important;
-            outline: none !important;
-            box-sizing: border-box !important;
-        }
-
-        .desc-cell {
-            text-align: left !important;
-            white-space: normal !important;
-            word-break: break-word !important;
-            overflow-wrap: break-word !important;
-            line-height: 1.25 !important;
-            padding: 3px 4px !important;
-            max-width: 0 !important;
-        }
-
+        .inline-edit-input { width: 100% !important; height: 100% !important; padding: 3px 2px !important; border: 2px solid #007bff !important; border-radius: 2px !important; font-size: inherit !important; font-family: inherit !important; background: #ffffff !important; color: #000 !important; outline: none !important; box-sizing: border-box !important; }
+        .desc-cell { text-align: left !important; white-space: normal !important; word-break: break-word !important; overflow-wrap: break-word !important; line-height: 1.25 !important; padding: 3px 4px !important; max-width: 0 !important; }
         .slip-link { color: #007bff; font-weight: bold; text-decoration: underline; cursor: pointer; }
         .slip-link:hover { color: #0056b3; }
-
-        tfoot {
-            position: static !important;
-            background-color: #ffffff;
-        }
-        tfoot td {
-            background-color: #f1f8ff;
-            border-top: 2px solid #007bff;
-            padding: 3px 1px !important;
-        }
-
+        tfoot { position: static !important; background-color: #ffffff; }
+        tfoot td { background-color: #f1f8ff; border-top: 2px solid #007bff; padding: 3px 1px !important; }
         .text-right { text-align: right !important; padding-right: 4px !important; }
         th.text-right { text-align: right !important; padding-right: 4px !important; }
-
-        .add-row-form input { 
-            width: 100% !important; 
-            min-width: 0 !important;
-            padding: 3px 2px !important; 
-            border: 1px solid #007bff; 
-            border-radius: 3px; 
-            font-size: clamp(9px, 0.5vw + 5px, 11px) !important; 
-            text-align: center; 
-            background: #fff; 
-        }
-        .add-row-form input[type="date"] {
-            font-size: clamp(8px, 0.4vw + 5px, 10px) !important;
-            padding: 2px 0px !important;
-        }
-        .add-row-form input[type="number"] { 
-            text-align: right !important; 
-            padding-right: 2px !important; 
-        }
-        
+        .add-row-form input { width: 100% !important; min-width: 0 !important; padding: 3px 2px !important; border: 1px solid #007bff; border-radius: 3px; font-size: clamp(9px, 0.5vw + 5px, 11px) !important; text-align: center; background: #fff; }
+        .add-row-form input[type="date"] { font-size: clamp(8px, 0.4vw + 5px, 10px) !important; padding: 2px 0px !important; }
         .add-btn { background-color: #28a745; color: white; border: none; padding: 4px 1px; border-radius: 3px; cursor: pointer; font-weight: bold; width: 100%; font-size: clamp(9px, 0.5vw + 5.5px, 11px); }
-        
         .action-btns { display: flex; justify-content: space-between; align-items: center; padding: 0 4px; width: 100%; }
-        
         .icon-btn { background: none; border: none; cursor: pointer; padding: 3px; display: inline-flex; align-items: center; justify-content: center; border-radius: 4px; transition: background 0.2s; }
         .edit-icon-btn { color: #6c757d; }
         .edit-icon-btn:hover { background-color: #e2e6ea; color: #007bff; }
         .delete-icon-btn { color: #6c757d; }
         .delete-icon-btn:hover { background-color: #f8d7da; color: #dc3545; }
         .icon-btn svg { width: 16px; height: 16px; }
-
         .up-btn { background-color: #17a2b8; color: white; border: none; padding: 2px 6px; border-radius: 3px; cursor: pointer; font-size: clamp(8px, 0.4vw + 5px, 10.5px); font-weight: bold; line-height: 1.1; }
         .down-btn { background-color: #6f42c1; color: white; border: none; padding: 2px 6px; border-radius: 3px; cursor: pointer; font-size: clamp(8px, 0.4vw + 5px, 10.5px); font-weight: bold; line-height: 1.1; }
         .status { margin: 8px 4px; color: #666; font-size: clamp(11px, 0.6vw + 7px, 13px); font-weight: bold; }
-        
         .selected-details-container { flex: 0 0 auto; margin-top: 8px; padding: 0 6px 6px 6px; background: #eef6ff; border: 1px solid #007bff; border-radius: 4px; width: 100%; max-height: 600px; overflow-y: auto; position: relative; }
         .selected-details-header { display: flex; align-items: center; justify-content: space-between; font-size: clamp(11px, 0.7vw + 7px, 13.5px); font-weight: bold; color: #007bff; padding: 6px 0 4px 0; background: #eef6ff; position: sticky; top: 0; z-index: 20; border-bottom: 1px solid #cce4ff; }
         .selected-details-container th { position: sticky; top: 25px; z-index: 15; background-color: #f2f2f2; }
         .date-badge { background: #007bff; color: #fff; padding: 2px 6px; border-radius: 3px; font-size: clamp(9.5px, 0.6vw + 6px, 12px); }
-
-        #ceo-third-details th, 
-        #ceo-third-details td {
-            font-size: clamp(9px, 0.6vw + 5px, 11.5px) !important;
-        }
-
+        #ceo-third-details th, #ceo-third-details td { font-size: clamp(9px, 0.6vw + 5px, 11.5px) !important; }
         .footer-text { text-align: center; font-size: clamp(11px, 0.6vw + 7px, 13px); font-weight: bold; color: #333; margin-top: 24px; margin-bottom: 8px; }
-
-        /* Custom Modal Styles */
-        .modal-overlay {
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0, 0, 0, 0.5);
-            display: flex; justify-content: center; align-items: center;
-            z-index: 1000;
-            display: none;
-        }
-        .modal-box {
-            background: #ffffff;
-            width: 90%; max-width: 420px;
-            border-radius: 8px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-            overflow: hidden;
-            display: flex; flex-direction: column;
-            animation: modalPop 0.25s ease-out;
-        }
-        @keyframes modalPop {
-            from { transform: scale(0.9); opacity: 0; }
-            to { transform: scale(1); opacity: 1; }
-        }
-        .modal-header {
-            background: #007bff;
-            color: #ffffff;
-            padding: 12px 16px;
-            display: flex; justify-content: space-between; align-items: center;
-            font-size: 18px; font-weight: bold;
-        }
-        .modal-close-btn {
-            background: none; border: none; color: #ffffff;
-            font-size: 20px; cursor: pointer; font-weight: bold;
-        }
-        .modal-body {
-            padding: 16px;
-            display: flex; flex-direction: column; gap: 12px;
-            max-height: 70vh; overflow-y: auto;
-        }
-        .modal-group {
-            display: flex; flex-direction: column; gap: 4px;
-        }
-        .modal-group label {
-            font-size: 11px; font-weight: bold; color: #555; text-transform: uppercase;
-        }
-        .modal-input {
-            padding: 10px; border: 1px solid #ccc; border-radius: 6px;
-            font-size: 14px; outline: none; width: 100%;
-        }
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.5); display: flex; justify-content: center; align-items: center; z-index: 1000; display: none; }
+        .modal-box { background: #ffffff; width: 90%; max-width: 420px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); overflow: hidden; display: flex; flex-direction: column; animation: modalPop 0.25s ease-out; }
+        @keyframes modalPop { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        .modal-header { background: #007bff; color: #ffffff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; font-size: 18px; font-weight: bold; }
+        .modal-close-btn { background: none; border: none; color: #ffffff; font-size: 20px; cursor: pointer; font-weight: bold; }
+        .modal-body { padding: 16px; display: flex; flex-direction: column; gap: 12px; max-height: 70vh; overflow-y: auto; }
+        .modal-group { display: flex; flex-direction: column; gap: 4px; }
+        .modal-group label { font-size: 11px; font-weight: bold; color: #555; text-transform: uppercase; }
+        .modal-input { padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; outline: none; width: 100%; }
         .modal-input:focus { border-color: #007bff; }
-        .modal-footer {
-            padding: 12px 16px; background: #f8f9fa;
-            border-top: 1px solid #eee;
-            display: flex; justify-content: flex-end; gap: 10px;
-        }
-        .modal-btn-cancel {
-            background: #ffffff; border: 1px solid #ccc; color: #333;
-            padding: 8px 16px; border-radius: 6px; font-weight: bold; cursor: pointer;
-        }
-        .modal-btn-save {
-            background: #28a745; border: none; color: #ffffff;
-            padding: 8px 20px; border-radius: 6px; font-weight: bold; cursor: pointer;
-        }
+        .sign-btn-group { display: flex; gap: 6px; margin-top: 4px; }
+        .sign-plus-btn { background: #1e8e3e; color: #fff; border: none; border-radius: 4px; padding: 4px 12px; font-weight: bold; cursor: pointer; font-size: 14px; }
+        .sign-minus-btn { background: #dc3545; color: #fff; border: none; border-radius: 4px; padding: 4px 12px; font-weight: bold; cursor: pointer; font-size: 14px; }
+        .modal-footer { padding: 12px 16px; background: #f8f9fa; border-top: 1px solid #eee; display: flex; justify-content: flex-end; gap: 10px; }
+        .modal-btn-cancel { background: #ffffff; border: 1px solid #ccc; color: #333; padding: 8px 16px; border-radius: 6px; font-weight: bold; cursor: pointer; }
+        .modal-btn-save { background: #28a745; border: none; color: #ffffff; padding: 8px 20px; border-radius: 6px; font-weight: bold; cursor: pointer; }
         .modal-btn-save:hover { background: #218838; }
-        .login-error {
-            color: #dc3545;
-            font-size: 12px;
-            font-weight: bold;
-            display: none;
-            text-align: center;
-        }
-
-        /* Full-Page Slip Viewer Styles (Bina Black Box Ke) */
-        #slipViewerModal {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            background: #ffffff;
-            z-index: 9999;
-            flex-direction: column;
-            margin: 0;
-            padding: 0;
-        }
-        .slip-top-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: #007bff;
-            color: #ffffff;
-            padding: 8px 14px;
-            flex-shrink: 0;
-        }
-        .slip-info-bar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 8px;
-            background: #ffffff;
-            color: #222222;
-            padding: 7px 12px;
-            border-bottom: 2px solid #007bff;
-            font-size: clamp(11px, 0.7vw + 7.5px, 14px);
-            font-weight: bold;
-            flex-shrink: 0;
-        }
-        .slip-info-date {
-            color: #007bff;
-            white-space: nowrap;
-            flex-shrink: 0;
-        }
-        .slip-info-desc {
-            flex: 1;
-            text-align: center;
-            color: #333;
-            white-space: normal;
-            word-break: break-word;
-            line-height: 1.25;
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-        }
-        .slip-info-amount {
-            color: #dc3545;
-            white-space: nowrap;
-            flex-shrink: 0;
-        }
-        .slip-nav-bar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: #f1f5f9;
-            padding: 6px 14px;
-            border-bottom: 1px solid #cbd5e1;
-            flex-shrink: 0;
-        }
-        .slip-nav-btn {
-            background-color: #28a745;
-            color: #ffffff;
-            border: none;
-            padding: 6px 16px;
-            border-radius: 4px;
-            font-size: 13px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: background-color 0.2s;
-        }
-        .slip-nav-btn:hover:not(:disabled) {
-            background-color: #218838;
-        }
-        .slip-nav-btn:disabled {
-            background-color: #adb5bd;
-            color: #e9ecef;
-            cursor: not-allowed;
-            opacity: 0.65;
-        }
-        .slip-counter-text {
-            font-size: 12.5px;
-            font-weight: bold;
-            color: #475569;
-        }
-        .slip-iframe-wrapper {
-            position: relative;
-            flex: 1 1 auto;
-            touch-action: pan-y pinch-zoom;
-            width: 100%;
-            height: 100%;
-            background: #ffffff;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            overflow: auto;
-        }
+        .login-error { color: #dc3545; font-size: 12px; font-weight: bold; display: none; text-align: center; }
+        #slipViewerModal { display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: #ffffff; z-index: 9999; flex-direction: column; margin: 0; padding: 0; }
+        .slip-top-header { display: flex; justify-content: space-between; align-items: center; background: #007bff; color: #ffffff; padding: 8px 14px; flex-shrink: 0; }
+        .slip-info-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: #ffffff; color: #222222; padding: 7px 12px; border-bottom: 2px solid #007bff; font-size: clamp(11px, 0.7vw + 7.5px, 14px); font-weight: bold; flex-shrink: 0; }
+        .slip-info-date { color: #007bff; white-space: nowrap; flex-shrink: 0; }
+        .slip-info-desc { flex: 1; text-align: center; color: #333; white-space: normal; word-break: break-word; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .slip-info-amount { color: #dc3545; white-space: nowrap; flex-shrink: 0; }
+        .slip-nav-bar { display: flex; justify-content: space-between; align-items: center; background: #f1f5f9; padding: 6px 14px; border-bottom: 1px solid #cbd5e1; flex-shrink: 0; }
+        .slip-nav-btn { background-color: #28a745; color: #ffffff; border: none; padding: 6px 16px; border-radius: 4px; font-size: 13px; font-weight: bold; cursor: pointer; transition: background-color 0.2s; }
+        .slip-nav-btn:hover:not(:disabled) { background-color: #218838; }
+        .slip-nav-btn:disabled { background-color: #adb5bd; color: #e9ecef; cursor: not-allowed; opacity: 0.65; }
+        .slip-counter-text { font-size: 12.5px; font-weight: bold; color: #475569; }
+        .slip-iframe-wrapper { position: relative; flex: 1 1 auto; touch-action: pan-y pinch-zoom; width: 100%; height: 100%; background: #ffffff; display: flex; justify-content: center; align-items: center; overflow: auto; }
     </style>
 </head>
 <body>
@@ -427,123 +148,55 @@
                     <button type="button" id="auth-toggle-btn" class="auth-btn" title="Admin Login">Login</button>
                 </div>
             </div>
-            
             <div class="summary" id="first-summary-cards">
-                <div class="card received-card">
-                    <h3 id="card-one-label">Amount Received</h3>
-                    <p id="total-received">0</p>
-                </div>
-                <div class="card sent-card">
-                    <h3 id="card-two-label">Amount Sent</h3>
-                    <p id="total-sent">0</p>
-                </div>
-                <div class="card balance-card">
-                    <h3 id="card-three-label">Total</h3>
-                    <p id="total-balance">0</p>
-                </div>
+                <div class="card received-card"><h3 id="card-one-label">Amount Received</h3><p id="total-received">0</p></div>
+                <div class="card sent-card"><h3 id="card-two-label">Amount Sent</h3><p id="total-sent">0</p></div>
+                <div class="card balance-card"><h3 id="card-three-label">Total</h3><p id="total-balance">0</p></div>
             </div>
-
             <div class="summary" id="second-summary" style="display: none;">
-                <div class="card received-card">
-                    <h3>Amanat Received</h3>
-                    <p id="total-received-2">0</p>
-                </div>
-                <div class="card sent-card">
-                    <h3>Amanat Return</h3>
-                    <p id="total-sent-2">0</p>
-                </div>
-                <div class="card balance-card">
-                    <h3>Remaining Payable</h3>
-                    <p id="total-balance-2">0</p>
-                </div>
+                <div class="card received-card"><h3>Amanat Received</h3><p id="total-received-2">0</p></div>
+                <div class="card sent-card"><h3>Amanat Return</h3><p id="total-sent-2">0</p></div>
+                <div class="card balance-card"><h3>Remaining Payable</h3><p id="total-balance-2">0</p></div>
             </div>
-
             <div id="month-filter-container" class="controls-filter-row">
                 <div class="filter-line">
                     <label for="month-filter">Select Month:</label>
-                    <select id="month-filter" class="control-input">
-                        <option value="all">All Months</option>
-                    </select>
+                    <select id="month-filter" class="control-input"><option value="all">All Months</option></select>
                 </div>
-
                 <div class="filter-line">
                     <label for="from-date-filter">From:</label>
                     <input type="date" id="from-date-filter" class="control-input">
-
                     <label for="to-date-filter">To:</label>
                     <input type="date" id="to-date-filter" class="control-input">
-
                     <button type="button" id="clear-dates-btn" class="reset-filter-btn" title="Reset Dates">✕</button>
                 </div>
             </div>
         </div>
-
         <div id="scrollable-body" class="scrollable-body">
             <div id="loading" class="status">Loading data...</div>
             <table id="main-data-table" class="scrollable-table">
-                <thead>
-                    <tr id="table-header-row"></tr>
-                </thead>
+                <thead><tr id="table-header-row"></tr></thead>
                 <tbody id="expense-list"></tbody>
-                <tfoot id="table-footer">
-                    <tr class="add-row-form" id="add-row-form-tr"></tr>
-                </tfoot>
+                <tfoot id="table-footer"><tr class="add-row-form" id="add-row-form-tr"></tr></tfoot>
             </table>
         </div>
-
         <div id="ceo-selected-details" class="selected-details-container" style="display: none;">
-            <div class="selected-details-header">
-                <span>Selected Amount Details:</span>
-                <div>
-                    <span id="selected-date-display" class="date-badge">Amount: 0</span>
-                </div>
-            </div>
+            <div class="selected-details-header"><span>Selected Amount Details:</span><div><span id="selected-date-display" class="date-badge">Amount: 0</span></div></div>
             <table style="width: 100%; table-layout: fixed;">
-                <thead>
-                    <tr>
-                        <th style="width: 30%;">Account Name</th>
-                        <th style="width: 45%;">Description</th>
-                        <th style="width: 25%;" id="dynamic-column-header" class="text-right">Amount</th>
-                    </tr>
-                </thead>
-                <tbody id="selected-details-body">
-                    <tr>
-                        <td colspan="3" style="color: #666; padding: 8px;">Click on any value (> 0) above to view details</td>
-                    </tr>
-                </tbody>
+                <thead><tr><th style="width: 30%;">Account Name</th><th style="width: 45%;">Description</th><th style="width: 25%;" id="dynamic-column-header" class="text-right">Amount</th></tr></thead>
+                <tbody id="selected-details-body"><tr><td colspan="3" style="color: #666; padding: 8px;">Click on any value (> 0) above to view details</td></tr></tbody>
             </table>
         </div>
-
         <div id="ceo-third-details" class="selected-details-container" style="display: none; margin-top: 12px;">
-            <div class="selected-details-header">
-                <span>Selected Date Details:</span>
-                <div>
-                    <span id="third-date-display" class="date-badge">Date: None</span>
-                </div>
-            </div>
+            <div class="selected-details-header"><span>Selected Date Details:</span><div><span id="third-date-display" class="date-badge">Date: None</span></div></div>
             <table style="width: 100%; table-layout: fixed;">
-                <thead>
-                    <tr id="third-table-header">
-                        <th style="width: 25%;">Account Name</th>
-                        <th style="width: 25%;">Description</th>
-                        <th style="width: 50%;">Amount Details</th>
-                    </tr>
-                </thead>
-                <tbody id="third-details-body">
-                    <tr>
-                        <td colspan="3" style="color: #666; padding: 8px;">Click on any value (> 0) above to view details</td>
-                    </tr>
-                </tbody>
+                <thead><tr id="third-table-header"><th style="width: 25%;">Account Name</th><th style="width: 25%;">Description</th><th style="width: 50%;">Amount Details</th></tr></thead>
+                <tbody id="third-details-body"><tr><td colspan="3" style="color: #666; padding: 8px;">Click on any value (> 0) above to view details</td></tr></tbody>
             </table>
         </div>
-
-        <div id="created-by-container" style="display: none;">
-            <br><br><br>
-            <div class="footer-text">Created by Sharifuddin</div>
-        </div>
+        <div id="created-by-container" style="display: none;"><br><br><br><div class="footer-text">Created by Sharifuddin</div></div>
     </div>
 
-    <!-- Full-Page Slip Viewer Modal (Bina Black Box Ke) -->
     <div id="slipViewerModal">
         <div class="slip-top-header">
             <span id="slip-modal-account-title" style="font-weight:bold; font-size:15px;">Slip Preview</span>
@@ -565,22 +218,12 @@
         </div>
     </div>
 
-    <!-- Admin Login Modal Popup -->
     <div id="login-modal" class="modal-overlay">
         <div class="modal-box">
-            <div class="modal-header">
-                <span>Admin Login</span>
-                <button type="button" class="modal-close-btn" id="login-modal-close-x">&times;</button>
-            </div>
+            <div class="modal-header"><span>Admin Login</span><button type="button" class="modal-close-btn" id="login-modal-close-x">&times;</button></div>
             <div class="modal-body">
-                <div class="modal-group">
-                    <label>Email</label>
-                    <input type="email" id="login-email" class="modal-input" placeholder="Admin Email">
-                </div>
-                <div class="modal-group">
-                    <label>Password</label>
-                    <input type="password" id="login-password" class="modal-input" placeholder="Password">
-                </div>
+                <div class="modal-group"><label>Email</label><input type="email" id="login-email" class="modal-input" placeholder="Admin Email"></div>
+                <div class="modal-group"><label>Password</label><input type="password" id="login-password" class="modal-input" placeholder="Password"></div>
                 <div id="login-error-msg" class="login-error">غلط ای میل یا پاس ورڈ! دوبارہ کوشش کریں۔</div>
             </div>
             <div class="modal-footer">
@@ -590,34 +233,29 @@
         </div>
     </div>
 
-    <!-- Edit Entry Modal Popup -->
     <div id="edit-modal" class="modal-overlay">
         <div class="modal-box">
-            <div class="modal-header">
-                <span>Edit Entry</span>
-                <button type="button" class="modal-close-btn" id="modal-close-x">&times;</button>
-            </div>
+            <div class="modal-header"><span>Edit Entry</span><button type="button" class="modal-close-btn" id="modal-close-x">&times;</button></div>
             <div class="modal-body">
                 <input type="hidden" id="edit-doc-id">
-                <div class="modal-group">
-                    <label>Date</label>
-                    <input type="date" id="modal-date" class="modal-input">
-                </div>
-                <div class="modal-group">
-                    <label>Description</label>
-                    <input type="text" id="modal-desc" class="modal-input" placeholder="Description">
-                </div>
-                <div class="modal-group">
-                    <label>Slip URL</label>
-                    <input type="text" id="modal-slip" class="modal-input" placeholder="Slip URL / Link">
-                </div>
+                <div class="modal-group"><label>Date</label><input type="date" id="modal-date" class="modal-input"></div>
+                <div class="modal-group"><label>Description</label><input type="text" id="modal-desc" class="modal-input" placeholder="Description"></div>
+                <div class="modal-group"><label>Slip URL</label><input type="text" id="modal-slip" class="modal-input" placeholder="Slip URL / Link"></div>
                 <div class="modal-group">
                     <label id="modal-label-rec">Received</label>
-                    <input type="text" id="modal-received" class="modal-input" inputmode="decimal" placeholder="0">
+                    <input type="text" id="modal-received" class="modal-input" inputmode="text" placeholder="0">
+                    <div class="sign-btn-group">
+                        <button type="button" class="sign-plus-btn" data-target="modal-received" data-sign="+">+ Plus</button>
+                        <button type="button" class="sign-minus-btn" data-target="modal-received" data-sign="-">- Minus</button>
+                    </div>
                 </div>
                 <div class="modal-group">
                     <label id="modal-label-sent">Sent</label>
-                    <input type="text" id="modal-sent" class="modal-input" inputmode="decimal" placeholder="0">
+                    <input type="text" id="modal-sent" class="modal-input" inputmode="text" placeholder="0">
+                    <div class="sign-btn-group">
+                        <button type="button" class="sign-plus-btn" data-target="modal-sent" data-sign="+">+ Plus</button>
+                        <button type="button" class="sign-minus-btn" data-target="modal-sent" data-sign="-">- Minus</button>
+                    </div>
                 </div>
             </div>
             <div class="modal-footer">
@@ -627,33 +265,28 @@
         </div>
     </div>
 
-    <!-- Add New Entry Modal Popup -->
     <div id="add-modal" class="modal-overlay">
         <div class="modal-box">
-            <div class="modal-header" style="background: #28a745;">
-                <span>Add New Entry</span>
-                <button type="button" class="modal-close-btn" id="add-modal-close-x">&times;</button>
-            </div>
+            <div class="modal-header" style="background: #28a745;"><span>Add New Entry</span><button type="button" class="modal-close-btn" id="add-modal-close-x">&times;</button></div>
             <div class="modal-body">
-                <div class="modal-group">
-                    <label>Date</label>
-                    <input type="date" id="add-modal-date" class="modal-input">
-                </div>
-                <div class="modal-group">
-                    <label>Description</label>
-                    <input type="text" id="add-modal-desc" class="modal-input" placeholder="Description">
-                </div>
-                <div class="modal-group">
-                    <label>Slip URL</label>
-                    <input type="text" id="add-modal-slip" class="modal-input" placeholder="Slip URL / Link">
-                </div>
+                <div class="modal-group"><label>Date</label><input type="date" id="add-modal-date" class="modal-input"></div>
+                <div class="modal-group"><label>Description</label><input type="text" id="add-modal-desc" class="modal-input" placeholder="Description"></div>
+                <div class="modal-group"><label>Slip URL</label><input type="text" id="add-modal-slip" class="modal-input" placeholder="Slip URL / Link"></div>
                 <div class="modal-group">
                     <label id="add-modal-label-rec">Received</label>
-                    <input type="text" id="add-modal-received" class="modal-input" inputmode="decimal" placeholder="0">
+                    <input type="text" id="add-modal-received" class="modal-input" inputmode="text" placeholder="0">
+                    <div class="sign-btn-group">
+                        <button type="button" class="sign-plus-btn" data-target="add-modal-received" data-sign="+">+ Plus</button>
+                        <button type="button" class="sign-minus-btn" data-target="add-modal-received" data-sign="-">- Minus</button>
+                    </div>
                 </div>
                 <div class="modal-group">
                     <label id="add-modal-label-sent">Sent</label>
-                    <input type="text" id="add-modal-sent" class="modal-input" inputmode="decimal" placeholder="0">
+                    <input type="text" id="add-modal-sent" class="modal-input" inputmode="text" placeholder="0">
+                    <div class="sign-btn-group">
+                        <button type="button" class="sign-plus-btn" data-target="add-modal-sent" data-sign="+">+ Plus</button>
+                        <button type="button" class="sign-minus-btn" data-target="add-modal-sent" data-sign="-">- Minus</button>
+                    </div>
                 </div>
             </div>
             <div class="modal-footer">
@@ -682,21 +315,87 @@
         const expensesRef = collection(db, "ceo_expenses");
         const q = query(expensesRef, orderBy("date", "asc"));
 
+        function normalizeSignedString(rawVal) {
+            if (rawVal === undefined || rawVal === null) return '';
+            let val = String(rawVal)
+                .replace(/[−‒–—―﹣－]/g, '-')
+                .replace(/[＋]/g, '+')
+                .replace(/,/g, '')
+                .replace(/[^0-9.+-]/g, '');
+            const firstChar = val.charAt(0);
+            const rest = val.slice(1).replace(/[+-]/g, '');
+            if (firstChar === '+' || firstChar === '-') {
+                val = firstChar + rest;
+            } else {
+                val = val.replace(/[+-]/g, '');
+            }
+            return val;
+        }
+
+        function hasExplicitPlus(rawVal) {
+            return normalizeSignedString(rawVal).startsWith('+');
+        }
+
+        function parseSignedAmount(rawVal) {
+            const cleaned = normalizeSignedString(rawVal).trim();
+            if (!cleaned || cleaned === '-' || cleaned === '+') return 0;
+            const parsed = parseFloat(cleaned);
+            return isNaN(parsed) ? 0 : parsed;
+        }
+
+        function attachAmountInputBehavior(el) {
+            if (!el) return;
+            el.setAttribute('type', 'text');
+            el.setAttribute('inputmode', 'text');
+            el.setAttribute('autocomplete', 'off');
+            el.setAttribute('autocorrect', 'off');
+            el.setAttribute('autocapitalize', 'off');
+            el.setAttribute('spellcheck', 'false');
+            el.addEventListener('input', () => {
+                const val = normalizeSignedString(el.value);
+                if (el.value !== val) {
+                    el.value = val;
+                }
+            });
+        }
+
+        function formatSignedDisplay(num, hasPlus = false) {
+            const parsed = Number(num);
+            if (isNaN(parsed)) return { text: '0', sign: 'none' };
+            const absFormatted = Math.abs(parsed).toLocaleString('en-IN');
+            if (parsed < 0) {
+                return { text: `-${absFormatted}`, sign: 'minus' };
+            }
+            if (hasPlus || String(num).trim().startsWith('+')) {
+                return { text: `+${absFormatted}`, sign: 'plus' };
+            }
+            return { text: parsed.toLocaleString('en-IN'), sign: 'none' };
+        }
+
+        document.querySelectorAll('.sign-plus-btn, .sign-minus-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const targetId = btn.getAttribute('data-target');
+                const sign = btn.getAttribute('data-sign');
+                const inp = document.getElementById(targetId);
+                if (!inp) return;
+                let current = normalizeSignedString(inp.value);
+                if (current.startsWith('+') || current.startsWith('-')) {
+                    current = current.slice(1);
+                }
+                inp.value = sign + current;
+                inp.focus();
+            });
+        });
+
         function formatDrivePreviewUrl(url) {
             if (!url || typeof url !== 'string') return url;
             const trimmedUrl = url.trim();
             const fileMatch = trimmedUrl.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/i);
-            if (fileMatch && fileMatch[1]) {
-                return `https://drive.google.com/file/d/${fileMatch[1]}/preview`;
-            }
+            if (fileMatch && fileMatch[1]) return `https://drive.google.com/file/d/${fileMatch[1]}/preview`;
             const openMatch = trimmedUrl.match(/drive\.google\.com\/open\?id=([a-zA-Z0-9_-]+)/i);
-            if (openMatch && openMatch[1]) {
-                return `https://drive.google.com/file/d/${openMatch[1]}/preview`;
-            }
+            if (openMatch && openMatch[1]) return `https://drive.google.com/file/d/${openMatch[1]}/preview`;
             const folderMatch = trimmedUrl.match(/drive\.google\.com\/drive\/folders\/([a-zA-Z0-9_-]+)/i);
-            if (folderMatch && folderMatch[1]) {
-                return `https://drive.google.com/embeddedfolderview?id=${folderMatch[1]}#list`;
-            }
+            if (folderMatch && folderMatch[1]) return `https://drive.google.com/embeddedfolderview?id=${folderMatch[1]}#list`;
             return trimmedUrl;
         }
 
@@ -720,7 +419,11 @@
             document.getElementById('slip-modal-account-title').innerText = item.accountTitle || 'Slip Preview';
             document.getElementById('slip-info-date').innerText = item.date || '-';
             document.getElementById('slip-info-desc').innerText = item.desc || '-';
-            document.getElementById('slip-info-amount').innerText = item.amount || '0';
+            const amtEl = document.getElementById('slip-info-amount');
+            amtEl.innerText = item.amount || '0';
+            if (String(item.amount || '').includes('-')) amtEl.style.color = '#dc3545';
+            else if (String(item.amount || '').includes('+')) amtEl.style.color = '#1e8e3e';
+            else amtEl.style.color = '#dc3545';
             document.getElementById('slip-counter-text').innerText = `${currentSlipIndex + 1} / ${currentAccountSlips.length}`;
 
             const prevBtn = document.getElementById('slip-prev-btn');
@@ -771,12 +474,10 @@
             document.getElementById('slipViewerFrame').src = '';
         };
 
-        // Touch Swipe Support for Slip Viewer (Left/Right Finger Swipe)
         (function initSlipSwipe() {
             const slipWrapper = document.querySelector('.slip-iframe-wrapper');
             if (!slipWrapper) return;
-            let touchStartX = 0;
-            let touchStartY = 0;
+            let touchStartX = 0, touchStartY = 0;
 
             slipWrapper.addEventListener('touchstart', (e) => {
                 if (e.touches && e.touches.length === 1) {
@@ -787,35 +488,20 @@
 
             slipWrapper.addEventListener('touchend', (e) => {
                 if (!e.changedTouches || e.changedTouches.length === 0) return;
-                const touchEndX = e.changedTouches[0].clientX;
-                const touchEndY = e.changedTouches[0].clientY;
-                const diffX = touchEndX - touchStartX;
-                const diffY = touchEndY - touchStartY;
-
-                // Ensure horizontal swipe is dominant and exceeds 45px threshold
+                const diffX = e.changedTouches[0].clientX - touchStartX;
+                const diffY = e.changedTouches[0].clientY - touchStartY;
                 if (Math.abs(diffX) > 45 && Math.abs(diffX) > Math.abs(diffY)) {
-                    if (diffX < 0) {
-                        // Swipe Left -> Next
-                        window.navigateSlip(1);
-                    } else {
-                        // Swipe Right -> Previous
-                        window.navigateSlip(-1);
-                    }
+                    if (diffX < 0) window.navigateSlip(1);
+                    else window.navigateSlip(-1);
                 }
             }, { passive: true });
         })();
 
-
         let isAdminLoggedIn = false;
-        let auth = null;
-        let authSignIn = null;
-        let authSignOut = null;
-
+        let auth = null, authSignIn = null, authSignOut = null;
         const isWebProtocol = window.location.protocol === 'http:' || window.location.protocol === 'https:';
 
-        // 120 Seconds (2 Minutes) Auto-Logout on Inactivity
-        let inactivityTimer = null;
-        let lastActivityReset = 0;
+        let inactivityTimer = null, lastActivityReset = 0;
         const INACTIVITY_LIMIT_MS = 120000;
 
         function showAutoLogoutToast(msg) {
@@ -828,23 +514,17 @@
             }
             toast.innerText = msg;
             toast.style.display = 'block';
-            setTimeout(() => {
-                toast.style.display = 'none';
-            }, 4000);
+            setTimeout(() => { toast.style.display = 'none'; }, 4000);
         }
 
         function clearInactivityTimer() {
-            if (inactivityTimer) {
-                clearTimeout(inactivityTimer);
-                inactivityTimer = null;
-            }
+            if (inactivityTimer) { clearTimeout(inactivityTimer); inactivityTimer = null; }
         }
 
         function resetInactivityTimer() {
             clearInactivityTimer();
             if (!isAdminLoggedIn || !auth || !authSignOut) return;
             lastActivityReset = Date.now();
-
             inactivityTimer = setTimeout(async () => {
                 if (isAdminLoggedIn && auth && authSignOut) {
                     try {
@@ -862,16 +542,13 @@
         function handleUserActivity() {
             if (!isAdminLoggedIn) return;
             const now = Date.now();
-            if (now - lastActivityReset > 500) {
-                resetInactivityTimer();
-            }
+            if (now - lastActivityReset > 500) resetInactivityTimer();
         }
 
         ['mousemove', 'mousedown', 'keydown', 'touchstart', 'touchmove', 'click', 'input', 'scroll'].forEach(evtName => {
             window.addEventListener(evtName, handleUserActivity, true);
         });
 
-        // Auth UI Elements
         const authToggleBtn = document.getElementById('auth-toggle-btn');
         const loginModal = document.getElementById('login-modal');
         const loginModalCloseX = document.getElementById('login-modal-close-x');
@@ -882,9 +559,7 @@
         const loginErrorMsg = document.getElementById('login-error-msg');
 
         async function initFirebaseAuth() {
-            if (!isWebProtocol) {
-                return;
-            }
+            if (!isWebProtocol) return;
             try {
                 const authModule = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js");
                 auth = authModule.getAuth(app);
@@ -956,9 +631,7 @@
         }
 
         loginBtnSubmit.addEventListener('click', handleAdminLogin);
-        loginPasswordInput.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') handleAdminLogin();
-        });
+        loginPasswordInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') handleAdminLogin(); });
         loginModalCloseX.addEventListener('click', () => { loginModal.style.display = 'none'; });
         loginBtnCancel.addEventListener('click', () => { loginModal.style.display = 'none'; });
 
@@ -977,23 +650,23 @@
         const cardTwoLabel = document.getElementById('card-two-label');
         const cardThreeLabel = document.getElementById('card-three-label');
         const secondSummary = document.getElementById('second-summary');
-        
+
         const tableHeaderRow = document.getElementById('table-header-row');
         const tableFooter = document.getElementById('table-footer');
         const addRowFormTr = document.getElementById('add-row-form-tr');
         const expenseList = document.getElementById('expense-list');
         const scrollableBody = document.getElementById('scrollable-body');
-        
+
         const totalReceivedDisplay = document.getElementById('total-received');
         const totalSentDisplay = document.getElementById('total-sent');
         const totalBalanceDisplay = document.getElementById('total-balance');
-        
+
         const totalReceivedDisplay2 = document.getElementById('total-received-2');
         const totalSentDisplay2 = document.getElementById('total-sent-2');
         const totalBalanceDisplay2 = document.getElementById('total-balance-2');
 
         const loadingDiv = document.getElementById('loading');
-        
+
         const ceoSelectedDetails = document.getElementById('ceo-selected-details');
         const selectedDateDisplay = document.getElementById('selected-date-display');
         const selectedDetailsBody = document.getElementById('selected-details-body');
@@ -1007,7 +680,6 @@
         const createdByContainer = document.getElementById('created-by-container');
         const mainDataTable = document.getElementById('main-data-table');
 
-        // Edit Modal Elements
         const editModal = document.getElementById('edit-modal');
         const modalCloseX = document.getElementById('modal-close-x');
         const modalBtnCancel = document.getElementById('modal-btn-cancel');
@@ -1021,7 +693,6 @@
         const modalLabelRec = document.getElementById('modal-label-rec');
         const modalLabelSent = document.getElementById('modal-label-sent');
 
-        // Add Modal Elements
         const addModal = document.getElementById('add-modal');
         const addModalCloseX = document.getElementById('add-modal-close-x');
         const addModalBtnCancel = document.getElementById('add-modal-btn-cancel');
@@ -1034,7 +705,6 @@
         const addModalLabelRec = document.getElementById('add-modal-label-rec');
         const addModalLabelSent = document.getElementById('add-modal-label-sent');
 
-
         [modalReceived, modalSent, addModalReceived, addModalSent].forEach(attachAmountInputBehavior);
 
         const monthNames = [
@@ -1044,49 +714,12 @@
 
         function getSystemCurrentYearMonth() {
             const d = new Date();
-            const yyyy = d.getFullYear();
-            const mm = String(d.getMonth() + 1).padStart(2, '0');
-            return `${yyyy}-${mm}`;
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
         }
 
         function getSystemTodayDate() {
             const d = new Date();
-            const yyyy = d.getFullYear();
-            const mm = String(d.getMonth() + 1).padStart(2, '0');
-            const dd = String(d.getDate()).padStart(2, '0');
-            return `${yyyy}-${mm}-${dd}`;
-        }
-
-
-        function parseSignedAmount(rawVal) {
-            if (rawVal === undefined || rawVal === null) return 0;
-            const cleaned = String(rawVal).replace(/,/g, '').replace(/[^0-9.+-]/g, '').trim();
-            if (!cleaned || cleaned === '-' || cleaned === '+') return 0;
-            const parsed = parseFloat(cleaned);
-            return isNaN(parsed) ? 0 : parsed;
-        }
-
-        function attachAmountInputBehavior(el) {
-            if (!el) return;
-            el.setAttribute('inputmode', 'decimal');
-            el.setAttribute('autocomplete', 'off');
-            el.setAttribute('autocorrect', 'off');
-            el.setAttribute('spellcheck', 'false');
-            el.addEventListener('input', () => {
-                // Allow digits, decimal point, leading '+' or '-', and remove commas/invalid chars
-                let val = el.value.replace(/,/g, '').replace(/[^0-9.+-]/g, '');
-                // Keep sign only at the very start if typed
-                const firstChar = val.charAt(0);
-                const rest = val.slice(1).replace(/[+-]/g, '');
-                if (firstChar === '+' || firstChar === '-') {
-                    val = firstChar + rest;
-                } else {
-                    val = val.replace(/[+-]/g, '');
-                }
-                if (el.value !== val) {
-                    el.value = val;
-                }
-            });
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
         }
 
         let allExpensesData = [];
@@ -1105,8 +738,7 @@
         function isAcAccount(accStr) {
             if (!accStr) return false;
             const acc = accStr.toLowerCase().trim();
-
-            if (acc.includes('musharaf amanat') || acc.includes('mushraf amanat') || 
+            if (acc.includes('musharaf amanat') || acc.includes('mushraf amanat') ||
                 acc === 'musharaf' || acc === 'amanat musharaf' ||
                 (acc.includes('farooq shah') && !acc.includes('ac')) ||
                 (acc.includes('frooq shah') && !acc.includes('ac')) ||
@@ -1117,62 +749,42 @@
                 acc.includes('guests house') || acc === 'guests house') {
                 return false;
             }
-
             return true;
         }
 
         function isAccountMatch(itemAccount, selectedAccount) {
             const acc = itemAccount.toLowerCase().trim();
-            if (selectedAccount === 'Musharaf Amanat') {
-                return (acc.includes('musharaf amanat') || acc.includes('mushraf amanat') || acc === 'musharaf' || acc === '' || acc === 'amanat musharaf') && !acc.includes('sharif');
-            } else if (selectedAccount === 'Farooq Shah Amanat') {
-                return (acc.includes('farooq shah') || acc.includes('frooq shah')) && !acc.includes('ac');
-            } else if (selectedAccount === 'AC 53 Farooq Shah') {
-                return acc.includes('ac 53') || acc.includes('ac53');
-            } else if (selectedAccount === 'AC 44-C Iftikhar') {
-                return acc.includes('ac 44') || acc.includes('ac44') || acc.includes('iftikhar');
-            } else if (selectedAccount === 'AC 49-B Fawad Khan') {
-                return acc.includes('ac 49') || acc.includes('ac49') || acc.includes('fawad');
-            } else if (selectedAccount === 'AC B-1 Farooq Shah') {
-                return acc.includes('ac b-1') || acc.includes('ac b1');
-            } else if (selectedAccount === 'AC B-2 Farooq Shah') {
-                return acc.includes('ac b-2') || acc.includes('ac b2');
-            } else if (selectedAccount === 'AC Abbott') {
-                return acc.includes('abbott');
-            } else if (selectedAccount === 'Bank 02% Musharaf') {
-                return acc.includes('bank 02%') || acc.includes('bank 02% musharaf') || acc.includes('com musharaf');
-            } else if (selectedAccount === 'Depo Bachat') {
-                return acc.includes('depo bachat') || acc.includes('bachat');
-            } else if (selectedAccount === 'Office 02% Arif') {
-                return (acc.includes('office 02%') || acc.includes('office 02% arif') || acc === 'arif') && !acc.includes('sharif');
-            } else if (selectedAccount === 'Altaf Rent A Car') {
-                return acc.includes('altaf rent a car') || acc.includes('altaf rent');
-            } else if (selectedAccount === 'Sharif A/C') {
-                return acc === 'sharif a/c' || acc.includes('sharif a/c') || acc === 'sharif';
-            } else if (selectedAccount === 'SAJID') {
-                return acc === 'sajid' || acc.includes('sajid');
-            } else if (selectedAccount === 'RASHID DRIVER') {
-                return acc === 'rashid driver' || acc.includes('rashid driver');
-            } else if (selectedAccount === 'Guests House') {
-                return acc === 'guests house' || acc.includes('guests house');
-            }
+            if (selectedAccount === 'Musharaf Amanat') return (acc.includes('musharaf amanat') || acc.includes('mushraf amanat') || acc === 'musharaf' || acc === '' || acc === 'amanat musharaf') && !acc.includes('sharif');
+            if (selectedAccount === 'Farooq Shah Amanat') return (acc.includes('farooq shah') || acc.includes('frooq shah')) && !acc.includes('ac');
+            if (selectedAccount === 'AC 53 Farooq Shah') return acc.includes('ac 53') || acc.includes('ac53');
+            if (selectedAccount === 'AC 44-C Iftikhar') return acc.includes('ac 44') || acc.includes('ac44') || acc.includes('iftikhar');
+            if (selectedAccount === 'AC 49-B Fawad Khan') return acc.includes('ac 49') || acc.includes('ac49') || acc.includes('fawad');
+            if (selectedAccount === 'AC B-1 Farooq Shah') return acc.includes('ac b-1') || acc.includes('ac b1');
+            if (selectedAccount === 'AC B-2 Farooq Shah') return acc.includes('ac b-2') || acc.includes('ac b2');
+            if (selectedAccount === 'AC Abbott') return acc.includes('abbott');
+            if (selectedAccount === 'Bank 02% Musharaf') return acc.includes('bank 02%') || acc.includes('bank 02% musharaf') || acc.includes('com musharaf');
+            if (selectedAccount === 'Depo Bachat') return acc.includes('depo bachat') || acc.includes('bachat');
+            if (selectedAccount === 'Office 02% Arif') return (acc.includes('office 02%') || acc.includes('office 02% arif') || acc === 'arif') && !acc.includes('sharif');
+            if (selectedAccount === 'Altaf Rent A Car') return acc.includes('altaf rent a car') || acc.includes('altaf rent');
+            if (selectedAccount === 'Sharif A/C') return acc === 'sharif a/c' || acc.includes('sharif a/c') || acc === 'sharif';
+            if (selectedAccount === 'SAJID') return acc === 'sajid' || acc.includes('sajid');
+            if (selectedAccount === 'RASHID DRIVER') return acc === 'rashid driver' || acc.includes('rashid driver');
+            if (selectedAccount === 'Guests House') return acc === 'guests house' || acc.includes('guests house');
             return false;
         }
 
-        function isExcludedFromMonthFilter(accName) {
+        function isExcludedFromMonthFilter() {
             return false;
         }
 
         function populateMonthFilterForAccount(selectedAccount, resetToDefault = false) {
             if (!monthFilter) return;
             const currentSelectedVal = monthFilter.value;
-
             const uniqueYearMonths = new Set();
 
             allExpensesData.forEach(item => {
                 const itemAccount = item.expense.account ? item.expense.account.toLowerCase() : '';
                 const d = item.expense.date;
-
                 let match = false;
                 if (selectedAccount === 'CEO') {
                     if (itemAccount.includes('sharif') || itemAccount.includes('sajid') || itemAccount.includes('rashid driver') || itemAccount.includes('guests house')) return;
@@ -1180,33 +792,24 @@
                 } else {
                     match = isAccountMatch(itemAccount, selectedAccount);
                 }
-
                 if (match && d && d !== 'no-date') {
                     const parts = d.split('-');
-                    if (parts.length >= 2) {
-                        uniqueYearMonths.add(`${parts[0]}-${parts[1]}`);
-                    }
+                    if (parts.length >= 2) uniqueYearMonths.add(`${parts[0]}-${parts[1]}`);
                 }
             });
 
             const sorted = Array.from(uniqueYearMonths).sort();
             monthFilter.innerHTML = '<option value="all">All Months</option>';
-
             sorted.forEach(ym => {
                 const parts = ym.split('-');
-                const year = parts[0];
-                const month = parts[1];
-                const mIndex = parseInt(month, 10) - 1;
-                const label = `${monthNames[mIndex]} ${year}`;
-
+                const mIndex = parseInt(parts[1], 10) - 1;
                 const opt = document.createElement('option');
                 opt.value = ym;
-                opt.textContent = label;
+                opt.textContent = `${monthNames[mIndex]} ${parts[0]}`;
                 monthFilter.appendChild(opt);
             });
 
             const sysYM = getSystemCurrentYearMonth();
-
             if (!resetToDefault && currentSelectedVal && (currentSelectedVal === 'all' || sorted.includes(currentSelectedVal))) {
                 monthFilter.value = currentSelectedVal;
             } else if (sorted.includes(sysYM)) {
@@ -1218,28 +821,18 @@
             }
         }
 
-        function formatPlainNum(num) {
-            if (num === undefined || num === null || isNaN(num)) return '0';
-            const parsed = Number(num);
-            return parsed.toLocaleString('en-IN');
+        function formatPlainNum(num, hasPlus = false) {
+            return formatSignedDisplay(num, hasPlus).text;
         }
 
         function checkDateInRange(dateStr, selectedYearMonth, fromDate, toDate) {
             if (!dateStr || dateStr === 'no-date') return true;
-
             if (fromDate && dateStr < fromDate) return false;
             if (toDate && dateStr > toDate) return false;
-
             if (!fromDate && !toDate && selectedYearMonth !== 'all') {
                 const parts = dateStr.split('-');
-                if (parts.length >= 2) {
-                    const itemYM = `${parts[0]}-${parts[1]}`;
-                    if (itemYM !== selectedYearMonth) {
-                        return false;
-                    }
-                }
+                if (parts.length >= 2 && `${parts[0]}-${parts[1]}` !== selectedYearMonth) return false;
             }
-
             return true;
         }
 
@@ -1259,31 +852,20 @@
 
         function getAutoCeoDataByDate(selectedYearMonth = 'all', fromDate = '', toDate = '') {
             const dateSummary = {};
-
             allExpensesData.forEach(item => {
                 const rawAccount = item.expense.account ? item.expense.account.trim() : '';
                 const accLower = rawAccount.toLowerCase();
                 if (accLower.includes('sharif') || accLower.includes('sajid') || accLower.includes('rashid driver') || accLower.includes('guests house')) return;
 
                 const date = item.expense.date || 'no-date';
-
-                if (!checkDateInRange(date, selectedYearMonth, fromDate, toDate)) {
-                    return;
-                }
+                if (!checkDateInRange(date, selectedYearMonth, fromDate, toDate)) return;
 
                 if (!dateSummary[date]) {
-                    dateSummary[date] = {
-                        amountReceived: 0,
-                        amountSent: 0,
-                        amanatReceived: 0,
-                        amanatReturn: 0,
-                        items: []
-                    };
+                    dateSummary[date] = { amountReceived: 0, amountSent: 0, amanatReceived: 0, amanatReturn: 0, items: [] };
                 }
 
-                const rec = item.expense.received || 0;
-                const sent = item.expense.sent || 0;
-
+                const rec = Number(item.expense.received) || 0;
+                const sent = Number(item.expense.sent) || 0;
                 const isAc = isAcAccount(rawAccount);
                 const isAmanat = !isAc;
 
@@ -1295,137 +877,117 @@
                     dateSummary[date].amanatReturn += sent;
                 }
 
-                let displayAccountName = rawAccount;
-                if (!displayAccountName) {
-                    displayAccountName = 'Musharaf Amanat';
-                }
-
                 dateSummary[date].items.push({
-                    account: displayAccountName,
+                    account: rawAccount || 'Musharaf Amanat',
                     desc: item.expense.desc || '',
                     received: rec,
                     sent: sent,
+                    receivedPlus: !!item.expense.receivedPlus,
+                    sentPlus: !!item.expense.sentPlus,
                     isAc53: isAc,
                     isAmanat: isAmanat
                 });
             });
-
             return dateSummary;
         }
 
         function getOverallAmanatSummary() {
-            let totalAmanatRec = 0;
-            let totalAmanatRet = 0;
-
+            let totalAmanatRec = 0, totalAmanatRet = 0;
             allExpensesData.forEach(item => {
                 const rawAccount = item.expense.account ? item.expense.account.trim() : '';
                 const accLower = rawAccount.toLowerCase();
                 if (accLower.includes('sharif') || accLower.includes('sajid') || accLower.includes('rashid driver') || accLower.includes('guests house')) return;
-
-                const isAc = isAcAccount(rawAccount);
-                if (!isAc) {
-                    totalAmanatRec += item.expense.received || 0;
-                    totalAmanatRet += item.expense.sent || 0;
+                if (!isAcAccount(rawAccount)) {
+                    totalAmanatRec += Number(item.expense.received) || 0;
+                    totalAmanatRet += Number(item.expense.sent) || 0;
                 }
             });
-
-            return {
-                amanatReceived: totalAmanatRec,
-                amanatReturn: totalAmanatRet,
-                remainingPayable: totalAmanatRec - totalAmanatRet
-            };
+            return { amanatReceived: totalAmanatRec, amanatReturn: totalAmanatRet, remainingPayable: totalAmanatRec - totalAmanatRet };
         }
 
-        function makeCellEditable(td, docId, fieldName, currentVal, inputType = 'text') {
+        function makeCellEditable(td, docId, fieldName, currentVal, inputType = 'text', hasPlusField = null, currentPlus = false) {
             if (!isAdminLoggedIn) return;
-
             td.classList.add('editable-cell');
             td.title = "Double click to edit";
 
             td.addEventListener('dblclick', (e) => {
-                if (!isAdminLoggedIn) return;
-                if (e.target.tagName === 'BUTTON') return;
-                if (td.querySelector('input')) return;
-
+                if (!isAdminLoggedIn || e.target.tagName === 'BUTTON' || td.querySelector('input')) return;
                 e.stopPropagation();
 
                 const input = document.createElement('input');
-                input.type = inputType;
+                input.type = 'text';
                 input.className = 'inline-edit-input';
-                input.value = currentVal !== undefined && currentVal !== null ? currentVal : '';
 
                 if (inputType === 'number') {
-                    input.type = 'text';
+                    const numObj = formatSignedDisplay(currentVal, currentPlus);
+                    input.value = numObj.text !== '0' ? numObj.text : '';
                     input.style.textAlign = 'right';
                     attachAmountInputBehavior(input);
-                } else if (fieldName === 'desc') {
-                    input.style.textAlign = 'left';
-                } else {
+                } else if (inputType === 'date') {
+                    input.type = 'date';
+                    input.value = currentVal || '';
                     input.style.textAlign = 'center';
+                } else {
+                    input.value = currentVal || '';
+                    input.style.textAlign = fieldName === 'desc' ? 'left' : 'center';
                 }
 
                 td.innerHTML = '';
                 td.appendChild(input);
                 input.focus();
-                if (inputType === 'text' || inputType === 'number') {
-                    input.select();
-                }
+                if (input.type === 'text') input.select();
 
                 let isSaved = false;
                 const saveChanges = async () => {
                     if (isSaved) return;
                     isSaved = true;
 
-                    let newVal = input.value;
                     if (inputType === 'number') {
-                        newVal = parseSignedAmount(newVal);
-                    } else if (fieldName === 'slip') {
-                        newVal = formatDrivePreviewUrl(newVal);
-                    } else {
-                        newVal = newVal.trim();
-                    }
-
-                    if (newVal !== currentVal) {
-                        try {
-                            await updateDoc(doc(db, "ceo_expenses", docId), {
-                                [fieldName]: newVal
-                            });
-                        } catch (err) {
-                            console.error("Update error:", err);
+                        const plusFlag = hasExplicitPlus(input.value);
+                        const newNum = parseSignedAmount(input.value);
+                        const payload = { [fieldName]: newNum };
+                        if (hasPlusField) payload[hasPlusField] = plusFlag;
+                        if (newNum !== (Number(currentVal) || 0) || plusFlag !== !!currentPlus) {
+                            try {
+                                await updateDoc(doc(db, "ceo_expenses", docId), payload);
+                            } catch (err) {
+                                console.error("Update error:", err);
+                                renderData();
+                            }
+                        } else {
                             renderData();
                         }
                     } else {
-                        renderData();
+                        const newVal = fieldName === 'slip' ? formatDrivePreviewUrl(input.value) : input.value.trim();
+                        if (newVal !== currentVal) {
+                            try {
+                                await updateDoc(doc(db, "ceo_expenses", docId), { [fieldName]: newVal });
+                            } catch (err) {
+                                console.error("Update error:", err);
+                                renderData();
+                            }
+                        } else {
+                            renderData();
+                        }
                     }
                 };
 
                 input.addEventListener('blur', saveChanges);
-
                 input.addEventListener('keydown', (ke) => {
-                    if (ke.key === 'Enter') {
-                        input.blur();
-                    } else if (ke.key === 'Escape') {
-                        isSaved = true;
-                        renderData();
-                    }
+                    if (ke.key === 'Enter') input.blur();
+                    else if (ke.key === 'Escape') { isSaved = true; renderData(); }
                 });
             });
         }
 
         function renderData() {
             currentAccountSlips = [];
-
             const selectedAccount = accountFilter.value;
             const currentSelectedMonth = monthFilter ? monthFilter.value : 'all';
             const fromDateVal = fromDateFilter ? fromDateFilter.value : '';
             const toDateVal = toDateFilter ? toDateFilter.value : '';
 
-            if (isExcludedFromMonthFilter(selectedAccount)) {
-                monthFilterContainer.style.display = 'none';
-            } else {
-                monthFilterContainer.style.display = 'flex';
-            }
-
+            monthFilterContainer.style.display = isExcludedFromMonthFilter() ? 'none' : 'flex';
             pageTitle.innerText = `Detail. ${selectedAccount}`;
 
             let firstColHeader = 'Received';
@@ -1436,7 +998,6 @@
                 cardOneLabel.innerText = 'Amount Received';
                 cardTwoLabel.innerText = 'Amount Sent';
                 cardThreeLabel.innerText = 'Total';
-
                 tableFooter.style.display = 'none';
                 ceoSelectedDetails.style.display = 'block';
                 ceoThirdDetails.style.display = 'block';
@@ -1455,29 +1016,16 @@
                 if (ceoNetSummaryHeader) ceoNetSummaryHeader.style.display = 'none';
                 secondSummary.style.display = 'none';
 
-                let colOneLabel = 'Total Received';
-                let colTwoLabel = 'Total Sent';
-                let colThreeLabel = 'Total';
-
+                let colOneLabel = 'Total Received', colTwoLabel = 'Total Sent', colThreeLabel = 'Total';
                 if (selectedAccount === 'Altaf Rent A Car') {
-                    colOneLabel = 'Total Charges';
-                    colTwoLabel = 'Total Pay';
-                    colThreeLabel = 'Remaining Charges';
-                    firstColHeader = 'Charges';
-                    secondColHeader = 'Pay';
-                } else if (selectedAccount === 'Sharif A/C' || selectedAccount === 'SAJID' || selectedAccount === 'RASHID DRIVER' ||
-                    selectedAccount === 'Guests House') {
-                    colOneLabel = 'Total Received';
-                    colTwoLabel = 'Total Sent';
-                    colThreeLabel = 'Total Balance';
-                    firstColHeader = 'Received';
-                    secondColHeader = 'Sent';
+                    colOneLabel = 'Total Charges'; colTwoLabel = 'Total Pay'; colThreeLabel = 'Remaining Charges';
+                    firstColHeader = 'Charges'; secondColHeader = 'Pay';
+                } else if (selectedAccount === 'Sharif A/C' || selectedAccount === 'SAJID' || selectedAccount === 'RASHID DRIVER' || selectedAccount === 'Guests House') {
+                    colOneLabel = 'Total Received'; colTwoLabel = 'Total Sent'; colThreeLabel = 'Total Balance';
+                    firstColHeader = 'Received'; secondColHeader = 'Sent';
                 } else if (!isAcAccount(selectedAccount)) {
-                    colOneLabel = 'Total Received';
-                    colTwoLabel = 'Total Return';
-                    colThreeLabel = 'Remaining Payable';
-                    firstColHeader = 'Received';
-                    secondColHeader = 'Return';
+                    colOneLabel = 'Total Received'; colTwoLabel = 'Total Return'; colThreeLabel = 'Remaining Payable';
+                    firstColHeader = 'Received'; secondColHeader = 'Return';
                 }
 
                 cardOneLabel.innerText = colOneLabel;
@@ -1502,14 +1050,13 @@
                         <th style="width: 15%;" class="text-right">Sub Total</th>
                         <th style="width: 15%;" class="action-col">Action</th>
                     `;
-                    
                     addRowFormTr.innerHTML = `
                         <td id="next-sno" style="font-weight: bold; cursor: pointer; color: #007bff;" title="Click to Open Add Form">1</td>
                         <td><input type="date" id="date" required></td>
                         <td><input type="text" id="desc" placeholder="Desc" required></td>
                         <td><input type="text" id="slip" placeholder="URL"></td>
-                        <td><input type="text" id="received" placeholder="${firstColHeader}" inputmode="decimal"></td>
-                        <td><input type="text" id="sent" placeholder="${secondColHeader}" inputmode="decimal"></td>
+                        <td><input type="text" id="received" placeholder="${firstColHeader}" inputmode="text"></td>
+                        <td><input type="text" id="sent" placeholder="${secondColHeader}" inputmode="text"></td>
                         <td>-</td>
                         <td class="action-col"><button type="button" id="submit-btn" class="add-btn">Add</button></td>
                     `;
@@ -1520,29 +1067,21 @@
 
                     const openAddModal = () => {
                         if (!isAdminLoggedIn) return;
-                        const todayStr = new Date().toISOString().split('T')[0];
-                        addModalDate.value = todayStr;
+                        addModalDate.value = new Date().toISOString().split('T')[0];
                         addModalDesc.value = '';
                         addModalSlip.value = '';
                         addModalReceived.value = '';
                         addModalSent.value = '';
-
                         addModalLabelRec.innerText = firstColHeader;
                         addModalLabelSent.innerText = secondColHeader;
-
                         addModal.style.display = 'flex';
                     };
 
-                    if (nextSnoCell) {
-                        nextSnoCell.addEventListener('click', openAddModal);
-                    }
-
+                    if (nextSnoCell) nextSnoCell.addEventListener('click', openAddModal);
                     attachAmountInputBehavior(document.getElementById('received'));
                     attachAmountInputBehavior(document.getElementById('sent'));
                     const submitBtn = document.getElementById('submit-btn');
-                    if (submitBtn) {
-                        submitBtn.addEventListener('click', handleAddRecord);
-                    }
+                    if (submitBtn) submitBtn.addEventListener('click', handleAddRecord);
                 } else {
                     tableFooter.style.display = 'none';
                     addRowFormTr.innerHTML = '';
@@ -1564,40 +1103,34 @@
             if (selectedAccount === 'CEO') {
                 const autoCeoData = getAutoCeoDataByDate(currentSelectedMonth, fromDateVal, toDateVal);
                 const sortedDates = Object.keys(autoCeoData).sort();
-
-                let sumAmountReceived = 0;
-                let sumAmountSent = 0;
+                let sumAmountReceived = 0, sumAmountSent = 0;
 
                 sortedDates.forEach(dateStr => {
                     const data = autoCeoData[dateStr];
                     sumAmountReceived += data.amountReceived;
                     sumAmountSent += data.amountSent;
-
                     const formattedDate = formatDateToDMY(dateStr);
                     const row = document.createElement('tr');
 
                     const createTd = (val, type, label) => {
                         const td = document.createElement('td');
-                        td.innerText = formatPlainNum(val);
+                        const disp = formatSignedDisplay(val, false);
+                        td.innerText = disp.text;
                         td.classList.add('text-right');
+                        if (val < 0) td.style.color = '#dc3545';
                         if (val > 0) {
                             td.className += ' clickable-val';
-                            td.addEventListener('click', () => {
-                                updateAmountBoxOnly(data.items, type, label, val);
-                            });
+                            td.addEventListener('click', () => updateAmountBoxOnly(data.items, type, label, val));
                         }
                         return td;
                     };
 
                     const snoTd = document.createElement('td');
                     snoTd.innerText = count++;
-
                     const dateTd = document.createElement('td');
                     dateTd.innerHTML = formattedDate;
                     dateTd.className = 'clickable-val';
-                    dateTd.addEventListener('click', () => {
-                        updateDateBoxOnly(formattedDate, data.items);
-                    });
+                    dateTd.addEventListener('click', () => updateDateBoxOnly(formattedDate, data.items));
 
                     row.appendChild(snoTd);
                     row.appendChild(dateTd);
@@ -1605,7 +1138,6 @@
                     row.appendChild(createTd(data.amountSent, 'amountSent', 'Amount Sent'));
                     row.appendChild(createTd(data.amanatReceived, 'amanatReceived', 'Amanat Rec.'));
                     row.appendChild(createTd(data.amanatReturn, 'amanatReturn', 'Amanat Return'));
-
                     expenseList.appendChild(row);
                 });
 
@@ -1621,53 +1153,30 @@
                 totalReceivedDisplay.innerText = formatPlainNum(sumAmountReceived);
                 totalSentDisplay.innerText = formatPlainNum(sumAmountSent);
                 totalBalanceDisplay.innerText = formatPlainNum(totalBalance);
-
                 totalReceivedDisplay2.innerText = formatPlainNum(overallAmanat.amanatReceived);
                 totalSentDisplay2.innerText = formatPlainNum(overallAmanat.amanatReturn);
                 totalBalanceDisplay2.innerText = formatPlainNum(overallAmanat.remainingPayable);
-
             } else {
-                let totalReceived = 0;
-                let totalSent = 0;
-                let runningSubTotal = 0;
-                const shouldFilterByMonth = !isExcludedFromMonthFilter(selectedAccount);
+                let totalReceived = 0, totalSent = 0, runningSubTotal = 0;
+                const shouldFilterByMonth = !isExcludedFromMonthFilter();
 
-                const isAmanatTarget = (
-                    selectedAccount === 'Farooq Shah Amanat' || 
-                    selectedAccount === 'Musharaf Amanat' ||
-                    selectedAccount === 'Altaf Rent A Car' ||
-                    selectedAccount === 'Sharif A/C' ||
-                    selectedAccount === 'SAJID' ||
-                    selectedAccount === 'RASHID DRIVER' ||
-                    selectedAccount === 'Guests House'
-                );
-                
-                let prevBalance = 0;
-                let prevMonthName = '';
-                let vDateFormatted = '';
-                let showVirtualRow = false;
+                const isAmanatTarget = ['Farooq Shah Amanat', 'Musharaf Amanat', 'Altaf Rent A Car', 'Sharif A/C', 'SAJID', 'RASHID DRIVER', 'Guests House'].includes(selectedAccount);
+                let prevBalance = 0, prevMonthName = '', vDateFormatted = '', showVirtualRow = false;
 
                 if (isAmanatTarget && currentSelectedMonth && currentSelectedMonth !== 'all' && !fromDateVal && !toDateVal) {
                     const parts = currentSelectedMonth.split('-');
                     if (parts.length >= 2) {
-                        const y = parseInt(parts[0], 10);
-                        const m = parseInt(parts[1], 10);
-                        let prevM = m - 1;
-                        let prevY = y;
-                        if (prevM === 0) {
-                            prevM = 12;
-                            prevY = y - 1;
-                        }
+                        const y = parseInt(parts[0], 10), m = parseInt(parts[1], 10);
+                        let prevM = m - 1, prevY = y;
+                        if (prevM === 0) { prevM = 12; prevY = y - 1; }
                         prevMonthName = monthNames[prevM - 1];
                         const startOfCurrentMonth = `${y}-${String(m).padStart(2, '0')}-01`;
 
                         allExpensesData.forEach(item => {
                             const itemAccount = item.expense.account ? item.expense.account.toLowerCase() : '';
                             const itemDate = item.expense.date || '';
-                            if (isAccountMatch(itemAccount, selectedAccount)) {
-                                if (itemDate && itemDate < startOfCurrentMonth) {
-                                    prevBalance += (Number(item.expense.received) || 0) - (Number(item.expense.sent) || 0);
-                                }
+                            if (isAccountMatch(itemAccount, selectedAccount) && itemDate && itemDate < startOfCurrentMonth) {
+                                prevBalance += (Number(item.expense.received) || 0) - (Number(item.expense.sent) || 0);
                             }
                         });
 
@@ -1684,6 +1193,7 @@
                     totalReceived += vRec;
                     totalSent += vSent;
                     runningSubTotal += prevBalance;
+                    const subDisp = formatSignedDisplay(runningSubTotal, false);
                     const vRow = document.createElement('tr');
                     vRow.style.backgroundColor = '#fdfbf7';
                     vRow.innerHTML = `
@@ -1693,50 +1203,42 @@
                         <td>-</td>
                         <td class="text-right" style="font-weight: bold;">${formatPlainNum(vRec)}</td>
                         <td class="text-right" style="font-weight: bold;">${formatPlainNum(vSent)}</td>
-                        <td class="text-right" style="font-weight: bold; color: #dc3545;">${formatPlainNum(runningSubTotal)}</td>
+                        <td class="text-right" style="font-weight: bold; color: ${subDisp.sign === 'minus' ? '#dc3545' : (subDisp.sign === 'plus' ? '#1e8e3e' : '#dc3545')};">${subDisp.text}</td>
                         ${isAdminLoggedIn ? '<td class="action-col">-</td>' : ''}
                     `;
                     expenseList.appendChild(vRow);
                 }
 
-                const filteredItems = [];
-                allExpensesData.forEach((item) => {
+                const filteredItems = allExpensesData.filter(item => {
                     const itemAccount = item.expense.account ? item.expense.account.toLowerCase() : '';
                     const itemDate = item.expense.date || '';
-
-                    if (shouldFilterByMonth && !checkDateInRange(itemDate, currentSelectedMonth, fromDateVal, toDateVal)) {
-                        return;
-                    }
-
-                    if (isAccountMatch(itemAccount, selectedAccount)) {
-                        filteredItems.push(item);
-                    }
+                    if (shouldFilterByMonth && !checkDateInRange(itemDate, currentSelectedMonth, fromDateVal, toDateVal)) return false;
+                    return isAccountMatch(itemAccount, selectedAccount);
                 });
 
                 filteredItems.forEach((item, index) => {
                     const expense = item.expense;
                     const id = item.id;
-                    const recVal = expense.received || 0;
-                    const sentVal = expense.sent || 0;
-                    
+                    const recVal = Number(expense.received) || 0;
+                    const sentVal = Number(expense.sent) || 0;
+                    const recPlus = !!expense.receivedPlus;
+                    const sentPlus = !!expense.sentPlus;
+
                     totalReceived += recVal;
                     totalSent += sentVal;
-
                     runningSubTotal = runningSubTotal + recVal - sentVal;
 
                     const rawSlipVal = expense.slip || expense.slipUrl || '';
                     const slipVal = formatDrivePreviewUrl(rawSlipVal);
 
-                    let amountDisplayText = '';
-                    if (recVal > 0 && sentVal > 0) {
-                        amountDisplayText = `${firstColHeader}: ${formatPlainNum(recVal)} | ${secondColHeader}: ${formatPlainNum(sentVal)}`;
-                    } else if (recVal > 0) {
-                        amountDisplayText = `${firstColHeader}: ${formatPlainNum(recVal)}`;
-                    } else if (sentVal > 0) {
-                        amountDisplayText = `${secondColHeader}: ${formatPlainNum(sentVal)}`;
-                    } else {
-                        amountDisplayText = '0';
-                    }
+                    const recDisp = formatSignedDisplay(recVal, recPlus);
+                    const sentDisp = formatSignedDisplay(sentVal, sentPlus);
+                    const subDisp = formatSignedDisplay(runningSubTotal, false);
+
+                    let amountDisplayText = '0';
+                    if (recVal !== 0 && sentVal !== 0) amountDisplayText = `${firstColHeader}: ${recDisp.text} | ${secondColHeader}: ${sentDisp.text}`;
+                    else if (recVal !== 0) amountDisplayText = `${firstColHeader}: ${recDisp.text}`;
+                    else if (sentVal !== 0) amountDisplayText = `${secondColHeader}: ${sentDisp.text}`;
 
                     let slipHtml = '-';
                     if (slipVal) {
@@ -1754,86 +1256,51 @@
                     const currentDate = expense.date || '';
                     const prevDate = index > 0 ? (filteredItems[index - 1].expense.date || '') : null;
                     const nextDate = index < filteredItems.length - 1 ? (filteredItems[index + 1].expense.date || '') : null;
-
-                    const upBtnHtml = (isAdminLoggedIn && prevDate !== null && prevDate === currentDate)
-                        ? `<button class="up-btn" data-index="${index}" title="Move Up">U</button>`
-                        : '';
-
-                    const downBtnHtml = (isAdminLoggedIn && nextDate !== null && nextDate === currentDate)
-                        ? `<button class="down-btn" data-index="${index}" title="Move Down">D</button>`
-                        : '';
+                    const upBtnHtml = (isAdminLoggedIn && prevDate !== null && prevDate === currentDate) ? `<button class="up-btn" data-index="${index}" title="Move Up">U</button>` : '';
+                    const downBtnHtml = (isAdminLoggedIn && nextDate !== null && nextDate === currentDate) ? `<button class="down-btn" data-index="${index}" title="Move Down">D</button>` : '';
 
                     const row = document.createElement('tr');
-
-                    const tdSno = document.createElement('td');
-                    tdSno.innerText = count++;
-
-                    const tdDate = document.createElement('td');
-                    tdDate.innerHTML = formatDateToDMY(expense.date);
+                    const tdSno = document.createElement('td'); tdSno.innerText = count++;
+                    const tdDate = document.createElement('td'); tdDate.innerHTML = formatDateToDMY(expense.date);
                     makeCellEditable(tdDate, id, 'date', expense.date || '', 'date');
 
-                    const tdDesc = document.createElement('td');
-                    tdDesc.className = 'desc-cell';
-                    tdDesc.innerHTML = `
-                        <div style="display: flex; flex-direction: column; gap: 2px;">
-                            <span style="word-break: break-word;">${expense.desc || ''}</span>
-                            ${(upBtnHtml || downBtnHtml) ? `
-                            <div style="display: flex; gap: 3px; align-items: center; margin-top: 2px;">
-                                ${upBtnHtml}${downBtnHtml}
-                            </div>` : ''}
-                        </div>
-                    `;
+                    const tdDesc = document.createElement('td'); tdDesc.className = 'desc-cell';
+                    tdDesc.innerHTML = `<div style="display:flex;flex-direction:column;gap:2px;"><span style="word-break:break-word;">${expense.desc || ''}</span>${(upBtnHtml || downBtnHtml) ? `<div style="display:flex;gap:3px;align-items:center;margin-top:2px;">${upBtnHtml}${downBtnHtml}</div>` : ''}</div>`;
                     makeCellEditable(tdDesc, id, 'desc', expense.desc || '', 'text');
 
-                    const tdSlip = document.createElement('td');
-                    tdSlip.innerHTML = slipHtml;
+                    const tdSlip = document.createElement('td'); tdSlip.innerHTML = slipHtml;
                     makeCellEditable(tdSlip, id, 'slip', slipVal, 'text');
 
-                    const tdRec = document.createElement('td');
-                    tdRec.className = 'text-right';
-                    tdRec.innerText = formatPlainNum(recVal);
-                    makeCellEditable(tdRec, id, 'received', recVal, 'number');
+                    const tdRec = document.createElement('td'); tdRec.className = 'text-right'; tdRec.innerText = recDisp.text;
+                    if (recDisp.sign === 'minus') tdRec.style.color = '#dc3545';
+                    if (recDisp.sign === 'plus') tdRec.style.color = '#1e8e3e';
+                    makeCellEditable(tdRec, id, 'received', recVal, 'number', 'receivedPlus', recPlus);
 
-                    const tdSent = document.createElement('td');
-                    tdSent.className = 'text-right';
-                    tdSent.innerText = formatPlainNum(sentVal);
-                    makeCellEditable(tdSent, id, 'sent', sentVal, 'number');
+                    const tdSent = document.createElement('td'); tdSent.className = 'text-right'; tdSent.innerText = sentDisp.text;
+                    if (sentDisp.sign === 'minus') tdSent.style.color = '#dc3545';
+                    if (sentDisp.sign === 'plus') tdSent.style.color = '#1e8e3e';
+                    makeCellEditable(tdSent, id, 'sent', sentVal, 'number', 'sentPlus', sentPlus);
 
-                    const tdSub = document.createElement('td');
-                    tdSub.className = 'text-right';
-                    tdSub.style.fontWeight = 'bold';
-                    tdSub.style.color = '#dc3545';
-                    tdSub.innerText = formatPlainNum(runningSubTotal);
+                    const tdSub = document.createElement('td'); tdSub.className = 'text-right'; tdSub.style.fontWeight = 'bold'; tdSub.innerText = subDisp.text;
+                    tdSub.style.color = subDisp.sign === 'minus' ? '#dc3545' : (subDisp.sign === 'plus' ? '#1e8e3e' : '#dc3545');
 
-                    row.appendChild(tdSno);
-                    row.appendChild(tdDate);
-                    row.appendChild(tdDesc);
-                    row.appendChild(tdSlip);
-                    row.appendChild(tdRec);
-                    row.appendChild(tdSent);
-                    row.appendChild(tdSub);
+                    row.appendChild(tdSno); row.appendChild(tdDate); row.appendChild(tdDesc); row.appendChild(tdSlip);
+                    row.appendChild(tdRec); row.appendChild(tdSent); row.appendChild(tdSub);
 
                     if (isAdminLoggedIn) {
-                        const tdAction = document.createElement('td');
-                        tdAction.className = 'action-col';
+                        const tdAction = document.createElement('td'); tdAction.className = 'action-col';
                         tdAction.innerHTML = `
                             <div class="action-btns">
-                                <button class="icon-btn edit-icon-btn edit-btn" data-id="${id}" data-date="${expense.date || ''}" data-desc="${expense.desc || ''}" data-slip="${slipVal}" data-received="${recVal}" data-sent="${sentVal}" title="Edit">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-                                    </svg>
+                                <button class="icon-btn edit-icon-btn edit-btn" data-id="${id}" data-date="${expense.date || ''}" data-desc="${expense.desc || ''}" data-slip="${slipVal}" data-received="${recVal}" data-sent="${sentVal}" data-rec-plus="${recPlus}" data-sent-plus="${sentPlus}" title="Edit">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
                                 </button>
                                 <button class="icon-btn delete-icon-btn delete-btn" data-id="${id}" title="Delete">
-                                    <svg viewBox="0 0 24 24" fill="currentColor">
-                                        <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
-                                    </svg>
+                                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
                                 </button>
                             </div>
                         `;
                         row.appendChild(tdAction);
                     }
-
                     expenseList.appendChild(row);
                 });
 
@@ -1845,32 +1312,23 @@
                         btn.addEventListener('click', async (e) => {
                             if (!isAdminLoggedIn) return;
                             const idx = parseInt(e.currentTarget.getAttribute('data-index'), 10);
-                            if (idx > 0) {
-                                await swapExpensesData(filteredItems[idx], filteredItems[idx - 1]);
-                            }
+                            if (idx > 0) await swapExpensesData(filteredItems[idx], filteredItems[idx - 1]);
                         });
                     });
-
                     document.querySelectorAll('.down-btn').forEach(btn => {
                         btn.addEventListener('click', async (e) => {
                             if (!isAdminLoggedIn) return;
                             const idx = parseInt(e.currentTarget.getAttribute('data-index'), 10);
-                            if (idx < filteredItems.length - 1) {
-                                await swapExpensesData(filteredItems[idx], filteredItems[idx + 1]);
-                            }
+                            if (idx < filteredItems.length - 1) await swapExpensesData(filteredItems[idx], filteredItems[idx + 1]);
                         });
                     });
-
                     document.querySelectorAll('.delete-btn').forEach(btn => {
                         btn.addEventListener('click', async (e) => {
                             if (!isAdminLoggedIn) return;
                             const docId = e.currentTarget.getAttribute('data-id');
-                            if (confirm("Kiya aap is record ko delete karna chahte hain?")) {
-                                await deleteDoc(doc(db, "ceo_expenses", docId));
-                            }
+                            if (confirm("Kiya aap is record ko delete karna chahte hain?")) await deleteDoc(doc(db, "ceo_expenses", docId));
                         });
                     });
-
                     document.querySelectorAll('.edit-btn').forEach(btn => {
                         btn.addEventListener('click', (e) => {
                             if (!isAdminLoggedIn) return;
@@ -1879,12 +1337,14 @@
                             modalDate.value = b.getAttribute('data-date') || '';
                             modalDesc.value = b.getAttribute('data-desc') || '';
                             modalSlip.value = b.getAttribute('data-slip') || '';
-                            modalReceived.value = b.getAttribute('data-received') || 0;
-                            modalSent.value = b.getAttribute('data-sent') || 0;
-
+                            const rVal = Number(b.getAttribute('data-received')) || 0;
+                            const sVal = Number(b.getAttribute('data-sent')) || 0;
+                            const rPlus = b.getAttribute('data-rec-plus') === 'true';
+                            const sPlus = b.getAttribute('data-sent-plus') === 'true';
+                            modalReceived.value = rVal === 0 && !rPlus ? '' : formatSignedDisplay(rVal, rPlus).text;
+                            modalSent.value = sVal === 0 && !sPlus ? '' : formatSignedDisplay(sVal, sPlus).text;
                             modalLabelRec.innerText = firstColHeader;
                             modalLabelSent.innerText = secondColHeader;
-
                             editModal.style.display = 'flex';
                         });
                     });
@@ -1897,31 +1357,23 @@
         }
 
         async function saveModalData() {
-            if (!isAdminLoggedIn) {
-                alert("براہ کرم پہلے لاگ ان کریں!");
-                return;
-            }
+            if (!isAdminLoggedIn) { alert("براہ کرم پہلے لاگ ان کریں!"); return; }
             const docId = editDocId.value;
             if (!docId) return;
-
             const newDate = modalDate.value;
             const newDesc = modalDesc.value.trim();
             const newSlip = formatDrivePreviewUrl(modalSlip.value);
+            const recPlus = hasExplicitPlus(modalReceived.value);
+            const sentPlus = hasExplicitPlus(modalSent.value);
             const newRec = parseSignedAmount(modalReceived.value);
             const newSent = parseSignedAmount(modalSent.value);
 
-            if (!newDesc) {
-                alert("Please Description likhein!");
-                return;
-            }
-
+            if (!newDesc) { alert("Please Description likhein!"); return; }
             try {
                 await updateDoc(doc(db, "ceo_expenses", docId), {
-                    date: newDate,
-                    desc: newDesc,
-                    slip: newSlip,
-                    received: newRec,
-                    sent: newSent
+                    date: newDate, desc: newDesc, slip: newSlip,
+                    received: newRec, sent: newSent,
+                    receivedPlus: recPlus, sentPlus: sentPlus
                 });
                 editModal.style.display = 'none';
             } catch (err) {
@@ -1935,30 +1387,22 @@
         modalBtnCancel.addEventListener('click', () => { editModal.style.display = 'none'; });
 
         async function addNewEntryFromModal() {
-            if (!isAdminLoggedIn) {
-                alert("براہ کرم پہلے لاگ ان کریں!");
-                return;
-            }
+            if (!isAdminLoggedIn) { alert("براہ کرم پہلے لاگ ان کریں!"); return; }
             const selectedAccount = accountFilter.value;
             const newDate = addModalDate.value;
             const newDesc = addModalDesc.value.trim();
             const newSlip = formatDrivePreviewUrl(addModalSlip.value);
+            const recPlus = hasExplicitPlus(addModalReceived.value);
+            const sentPlus = hasExplicitPlus(addModalSent.value);
             const newRec = parseSignedAmount(addModalReceived.value);
             const newSent = parseSignedAmount(addModalSent.value);
 
-            if (!newDesc) {
-                alert("Please Description likhein!");
-                return;
-            }
-
+            if (!newDesc) { alert("Please Description likhein!"); return; }
             try {
                 await addDoc(expensesRef, {
-                    account: selectedAccount,
-                    date: newDate,
-                    desc: newDesc,
-                    slip: newSlip,
-                    received: newRec,
-                    sent: newSent,
+                    account: selectedAccount, date: newDate, desc: newDesc, slip: newSlip,
+                    received: newRec, sent: newSent,
+                    receivedPlus: recPlus, sentPlus: sentPlus,
                     createdAt: new Date()
                 });
                 addModal.style.display = 'none';
@@ -1973,22 +1417,13 @@
         addModalBtnCancel.addEventListener('click', () => { addModal.style.display = 'none'; });
 
         window.addEventListener('click', (e) => {
-            if (e.target === editModal) {
-                editModal.style.display = 'none';
-            }
-            if (e.target === addModal) {
-                addModal.style.display = 'none';
-            }
-            if (e.target === loginModal) {
-                loginModal.style.display = 'none';
-            }
+            if (e.target === editModal) editModal.style.display = 'none';
+            if (e.target === addModal) addModal.style.display = 'none';
+            if (e.target === loginModal) loginModal.style.display = 'none';
         });
 
         async function handleAddRecord() {
-            if (!isAdminLoggedIn) {
-                alert("براہ کرم پہلے لاگ ان کریں!");
-                return;
-            }
+            if (!isAdminLoggedIn) { alert("براہ کرم پہلے لاگ ان کریں!"); return; }
             const selectedAccount = accountFilter.value;
             const dateInput = document.getElementById('date');
             const descInput = document.getElementById('desc');
@@ -1996,10 +1431,7 @@
             const receivedInput = document.getElementById('received');
             const sentInput = document.getElementById('sent');
 
-            if (!descInput || !descInput.value) {
-                alert("Please Description likhein!");
-                return;
-            }
+            if (!descInput || !descInput.value) { alert("Please Description likhein!"); return; }
 
             await addDoc(expensesRef, {
                 account: selectedAccount,
@@ -2008,6 +1440,8 @@
                 slip: slipInput ? formatDrivePreviewUrl(slipInput.value) : '',
                 received: receivedInput ? parseSignedAmount(receivedInput.value) : 0,
                 sent: sentInput ? parseSignedAmount(sentInput.value) : 0,
+                receivedPlus: receivedInput ? hasExplicitPlus(receivedInput.value) : false,
+                sentPlus: sentInput ? hasExplicitPlus(sentInput.value) : false,
                 createdAt: new Date()
             });
 
@@ -2024,10 +1458,10 @@
             selectedDetailsBody.innerHTML = '';
 
             const filteredItems = items.filter(i => {
-                if (type === 'amountReceived') return i.isAc53 && i.received > 0;
-                if (type === 'amountSent') return i.isAc53 && i.sent > 0;
-                if (type === 'amanatReceived') return i.isAmanat && i.received > 0;
-                if (type === 'amanatReturn') return i.isAmanat && i.sent > 0;
+                if (type === 'amountReceived') return i.isAc53 && i.received !== 0;
+                if (type === 'amountSent') return i.isAc53 && i.sent !== 0;
+                if (type === 'amanatReceived') return i.isAmanat && i.received !== 0;
+                if (type === 'amanatReturn') return i.isAmanat && i.sent !== 0;
                 return false;
             });
 
@@ -2035,105 +1469,82 @@
                 selectedDetailsBody.innerHTML = `<tr><td colspan="3" style="color:#666; padding: 8px;">No records found</td></tr>`;
             } else {
                 filteredItems.forEach(item => {
-                    let amountVal = 0;
-                    if (type === 'amountReceived' || type === 'amanatReceived') amountVal = item.received;
-                    if (type === 'amountSent' || type === 'amanatReturn') amountVal = item.sent;
-
+                    let amountVal = 0, hasPlus = false;
+                    if (type === 'amountReceived' || type === 'amanatReceived') { amountVal = item.received; hasPlus = item.receivedPlus; }
+                    if (type === 'amountSent' || type === 'amanatReturn') { amountVal = item.sent; hasPlus = item.sentPlus; }
+                    const disp = formatSignedDisplay(amountVal, hasPlus);
+                    const clr = disp.sign === 'minus' ? '#dc3545' : (disp.sign === 'plus' ? '#1e8e3e' : '#007bff');
                     const tr2 = document.createElement('tr');
                     tr2.innerHTML = `
                         <td style="text-align: left; font-weight: bold;">${item.account}</td>
                         <td style="text-align: left;">${item.desc || '-'}</td>
-                        <td class="text-right" style="font-weight: bold; color: #007bff; white-space: nowrap;">${formatPlainNum(amountVal)}</td>
+                        <td class="text-right" style="font-weight: bold; color: ${clr}; white-space: nowrap;">${disp.text}</td>
                     `;
                     selectedDetailsBody.appendChild(tr2);
                 });
             }
 
             thirdDateDisplay.innerText = `Date: None`;
-            thirdTableHeader.innerHTML = `
-                <th style="width: 25%;">Account Name</th>
-                <th style="width: 25%;">Description</th>
-                <th style="width: 50%;">Amount Details</th>
-            `;
+            thirdTableHeader.innerHTML = `<th style="width: 25%;">Account Name</th><th style="width: 25%;">Description</th><th style="width: 50%;">Amount Details</th>`;
             thirdDetailsBody.innerHTML = `<tr><td colspan="3" style="color: #666; padding: 8px;">Click on any value (> 0) above to view details</td></tr>`;
         }
 
         function updateDateBoxOnly(dateStr, items) {
             selectedDateDisplay.innerText = `Amount: 0`;
             selectedDetailsBody.innerHTML = `<tr><td colspan="3" style="color: #666; padding: 8px;">Click on any value (> 0) above to view details</td></tr>`;
-
             thirdDateDisplay.innerHTML = `Date: ${dateStr}`;
 
-            let totalAmtRec = 0;
-            let totalAmtSent = 0;
-            let totalAmnRec = 0;
-            let totalAmnRet = 0;
-
+            let totalAmtRec = 0, totalAmtSent = 0, totalAmnRec = 0, totalAmnRet = 0;
             items.forEach(item => {
-                if (item.isAc53 && item.received > 0) totalAmtRec += item.received;
-                if (item.isAc53 && item.sent > 0) totalAmtSent += item.sent;
-                if (item.isAmanat && item.received > 0) totalAmnRec += item.received;
-                if (item.isAmanat && item.sent > 0) totalAmnRet += item.sent;
+                if (item.isAc53 && item.received !== 0) totalAmtRec += item.received;
+                if (item.isAc53 && item.sent !== 0) totalAmtSent += item.sent;
+                if (item.isAmanat && item.received !== 0) totalAmnRec += item.received;
+                if (item.isAmanat && item.sent !== 0) totalAmnRet += item.sent;
             });
 
             const activeCols = [];
-            if (totalAmtRec > 0) activeCols.push({ key: 'amtRec', label: 'Amount<br>Rec.' });
-            if (totalAmtSent > 0) activeCols.push({ key: 'amtSent', label: 'Amount<br>Sent' });
-            if (totalAmnRec > 0) activeCols.push({ key: 'amnRec', label: 'Amanat<br>Rec.' });
-            if (totalAmnRet > 0) activeCols.push({ key: 'amnRet', label: 'Amanat<br>Return' });
+            if (totalAmtRec !== 0) activeCols.push({ key: 'amtRec', label: 'Amount<br>Rec.' });
+            if (totalAmtSent !== 0) activeCols.push({ key: 'amtSent', label: 'Amount<br>Sent' });
+            if (totalAmnRec !== 0) activeCols.push({ key: 'amnRec', label: 'Amanat<br>Rec.' });
+            if (totalAmnRet !== 0) activeCols.push({ key: 'amnRet', label: 'Amanat<br>Return' });
 
             if (activeCols.length === 0) {
-                thirdTableHeader.innerHTML = `
-                    <th style="width: 25%;">Account Name</th>
-                    <th style="width: 25%;">Description</th>
-                    <th style="width: 50%;">Amount Details</th>
-                `;
+                thirdTableHeader.innerHTML = `<th style="width: 25%;">Account Name</th><th style="width: 25%;">Description</th><th style="width: 50%;">Amount Details</th>`;
                 thirdDetailsBody.innerHTML = `<tr><td colspan="3" style="color:#666; padding: 8px;">No non-zero records found</td></tr>`;
                 return;
             }
 
-            let numActive = activeCols.length;
-            let accWidth = 24;
-            let descWidth = 24;
-            let remainingWidth = 100 - accWidth - descWidth;
-            let dynamicColWidth = (remainingWidth / numActive).toFixed(2) + '%';
-
-            let headerHtml = `<th style="width: ${accWidth}%;">Account Name</th><th style="width: ${descWidth}%;">Description</th>`;
-            activeCols.forEach(col => {
-                headerHtml += `<th style="width: ${dynamicColWidth}; text-align: center;">${col.label}</th>`;
-            });
+            const dynamicColWidth = ((100 - 48) / activeCols.length).toFixed(2) + '%';
+            let headerHtml = `<th style="width: 24%;">Account Name</th><th style="width: 24%;">Description</th>`;
+            activeCols.forEach(col => { headerHtml += `<th style="width: ${dynamicColWidth}; text-align: center;">${col.label}</th>`; });
             thirdTableHeader.innerHTML = headerHtml;
 
             thirdDetailsBody.innerHTML = '';
             items.forEach(item => {
-                let valAmtRec = (item.isAc53 && item.received > 0) ? item.received : 0;
-                let valAmtSent = (item.isAc53 && item.sent > 0) ? item.sent : 0;
-                let valAmnRec = (item.isAmanat && item.received > 0) ? item.received : 0;
-                let valAmnRet = (item.isAmanat && item.sent > 0) ? item.sent : 0;
+                const valAmtRec = item.isAc53 ? item.received : 0;
+                const valAmtSent = item.isAc53 ? item.sent : 0;
+                const valAmnRec = item.isAmanat ? item.received : 0;
+                const valAmnRet = item.isAmanat ? item.sent : 0;
 
-                let hasValue = false;
-                activeCols.forEach(col => {
-                    if (col.key === 'amtRec' && valAmtRec > 0) hasValue = true;
-                    if (col.key === 'amtSent' && valAmtSent > 0) hasValue = true;
-                    if (col.key === 'amnRec' && valAmnRec > 0) hasValue = true;
-                    if (col.key === 'amnRet' && valAmnRet > 0) hasValue = true;
+                const hasValue = activeCols.some(col => {
+                    if (col.key === 'amtRec') return valAmtRec !== 0;
+                    if (col.key === 'amtSent') return valAmtSent !== 0;
+                    if (col.key === 'amnRec') return valAmnRec !== 0;
+                    if (col.key === 'amnRet') return valAmnRet !== 0;
+                    return false;
                 });
-
                 if (!hasValue) return;
 
-                let rowHtml = `
-                    <td style="text-align: left; font-weight: bold; word-break: break-word;">${item.account}</td>
-                    <td style="text-align: left; word-break: break-word;">${item.desc || '-'}</td>
-                `;
-
+                let rowHtml = `<td style="text-align: left; font-weight: bold; word-break: break-word;">${item.account}</td><td style="text-align: left; word-break: break-word;">${item.desc || '-'}</td>`;
                 activeCols.forEach(col => {
-                    let cellVal = 0;
-                    if (col.key === 'amtRec') cellVal = valAmtRec;
-                    if (col.key === 'amtSent') cellVal = valAmtSent;
-                    if (col.key === 'amnRec') cellVal = valAmnRec;
-                    if (col.key === 'amnRet') cellVal = valAmnRet;
-
-                    rowHtml += `<td class="text-right" style="font-weight: bold; color: ${cellVal > 0 ? '#007bff' : '#333'}; white-space: nowrap;">${cellVal > 0 ? formatPlainNum(cellVal) : '0'}</td>`;
+                    let cellVal = 0, hasPlus = false;
+                    if (col.key === 'amtRec') { cellVal = valAmtRec; hasPlus = item.receivedPlus; }
+                    if (col.key === 'amtSent') { cellVal = valAmtSent; hasPlus = item.sentPlus; }
+                    if (col.key === 'amnRec') { cellVal = valAmnRec; hasPlus = item.receivedPlus; }
+                    if (col.key === 'amnRet') { cellVal = valAmnRet; hasPlus = item.sentPlus; }
+                    const disp = formatSignedDisplay(cellVal, hasPlus);
+                    const clr = disp.sign === 'minus' ? '#dc3545' : (disp.sign === 'plus' ? '#1e8e3e' : (cellVal !== 0 ? '#007bff' : '#333'));
+                    rowHtml += `<td class="text-right" style="font-weight: bold; color: ${clr}; white-space: nowrap;">${disp.text}</td>`;
                 });
 
                 const tr3 = document.createElement('tr');
@@ -2148,13 +1559,17 @@
                 desc: itemB.expense.desc || '',
                 slip: formatDrivePreviewUrl(itemB.expense.slip || itemB.expense.slipUrl || ''),
                 received: itemB.expense.received || 0,
-                sent: itemB.expense.sent || 0
+                sent: itemB.expense.sent || 0,
+                receivedPlus: !!itemB.expense.receivedPlus,
+                sentPlus: !!itemB.expense.sentPlus
             };
             const dataForB = {
                 desc: itemA.expense.desc || '',
                 slip: formatDrivePreviewUrl(itemA.expense.slip || itemA.expense.slipUrl || ''),
                 received: itemA.expense.received || 0,
-                sent: itemA.expense.sent || 0
+                sent: itemA.expense.sent || 0,
+                receivedPlus: !!itemA.expense.receivedPlus,
+                sentPlus: !!itemA.expense.sentPlus
             };
             await updateDoc(doc(db, "ceo_expenses", itemA.id), dataForA);
             await updateDoc(doc(db, "ceo_expenses", itemB.id), dataForB);
@@ -2174,7 +1589,6 @@
                 if (isAccountMatch(rawAcc, 'Altaf Rent A Car')) {
                     const recVal = Number(itemData.received) || 0;
                     const sentVal = Number(itemData.sent) || 0;
-
                     if (recVal === 0 && sentVal === 0 && itemData.date !== todayStr) {
                         itemData.date = todayStr;
                         updatePayload.date = todayStr;
@@ -2200,20 +1614,15 @@
                 }
 
                 if (needsFirebaseUpdate && isAdminLoggedIn) {
-                    updateDoc(doc(db, "ceo_expenses", docSnap.id), updatePayload)
-                        .catch((err) => console.error("Auto update error:", err));
+                    updateDoc(doc(db, "ceo_expenses", docSnap.id), updatePayload).catch((err) => console.error("Auto update error:", err));
                 }
 
                 allExpensesData.push({ id: docSnap.id, expense: itemData });
             });
 
             allExpensesData.sort((a, b) => {
-                const dateA = a.expense.date || '';
-                const dateB = b.expense.date || '';
-                const dateCompare = dateA.localeCompare(dateB);
-                if (dateCompare !== 0) {
-                    return dateCompare;
-                }
+                const dateCompare = (a.expense.date || '').localeCompare(b.expense.date || '');
+                if (dateCompare !== 0) return dateCompare;
                 return getCreatedAtTime(a.expense) - getCreatedAtTime(b.expense);
             });
 
@@ -2232,18 +1641,13 @@
             if (toDateFilter) toDateFilter.value = '';
             renderData();
         });
-
-        if (monthFilter) {
-            monthFilter.addEventListener('change', () => {
-                if (fromDateFilter) fromDateFilter.value = '';
-                if (toDateFilter) toDateFilter.value = '';
-                renderData();
-            });
-        }
-
+        if (monthFilter) monthFilter.addEventListener('change', () => {
+            if (fromDateFilter) fromDateFilter.value = '';
+            if (toDateFilter) toDateFilter.value = '';
+            renderData();
+        });
         if (fromDateFilter) fromDateFilter.addEventListener('change', renderData);
         if (toDateFilter) toDateFilter.addEventListener('change', renderData);
-
         if (clearDatesBtn) {
             clearDatesBtn.addEventListener('click', () => {
                 if (fromDateFilter) fromDateFilter.value = '';

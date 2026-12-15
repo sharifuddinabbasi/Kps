@@ -1760,11 +1760,20 @@
                 totalSent += vSent;
                 const vRow = document.createElement('tr');
                 vRow.style.backgroundColor = '#fdfbf7';
+                let vRecHtml = '0';
+                let vDescColor = '#555';
+                if (vRec > 0) {
+                    vRecHtml = `+${formatPlainNum(vRec)}`;
+                    vDescColor = '#28a745';
+                } else if (vRec < 0) {
+                    vRecHtml = `-${formatPlainNum(Math.abs(vRec))}`;
+                    vDescColor = '#dc3545';
+                }
                 vRow.innerHTML = `
                     <td>${count++}</td>
                     <td>${vDateFormatted}</td>
-                    <td style="text-align: left; font-weight: bold; color: #555;">Old dues Month of ${prevMonthName}</td>
-                    <td class="text-right" style="font-weight: bold; white-space: nowrap;">${formatPlainNum(vRec)}</td>
+                    <td style="text-align: left; font-weight: bold; color: ${vDescColor};">Old dues Month of ${prevMonthName}</td>
+                    <td class="text-right" style="font-weight: bold; color: ${vDescColor}; white-space: nowrap;">${vRecHtml}</td>
                     <td class="text-right" style="font-weight: bold; white-space: nowrap;">${formatPlainNum(vSent)}</td>
                 `;
                 expenseList.appendChild(vRow);
@@ -1828,6 +1837,20 @@
                     amountDisplayText = '0';
                 }
 
+                let recDisplayHtml = '0';
+                let rowAccentColor = '';
+                if (recVal > 0) {
+                    recDisplayHtml = `+${formatPlainNum(recVal)}`;
+                    rowAccentColor = '#28a745';
+                } else if (recVal < 0) {
+                    recDisplayHtml = `-${formatPlainNum(Math.abs(recVal))}`;
+                    rowAccentColor = '#dc3545';
+                }
+
+                const descColorStyle = rowAccentColor ? `color: ${rowAccentColor}; font-weight: bold;` : '';
+                const linkColorStyle = rowAccentColor ? `style="color: ${rowAccentColor} !important; font-weight: bold;"` : '';
+                const recCellStyle = rowAccentColor ? `color: ${rowAccentColor}; font-weight: bold;` : '';
+
                 let descHtml = descText || '-';
                 if (slipUrl) {
                     const slipIdx = currentAccountSlips.length;
@@ -1838,15 +1861,15 @@
                         desc: descText || 'Slip',
                         amount: amountDisplayText
                     });
-                    descHtml = `<a href="javascript:void(0)" onclick="window.openSlipByIndex(${slipIdx})" class="slip-link" title="View Slip">${descText || 'View Slip'}</a>`;
+                    descHtml = `<a href="javascript:void(0)" onclick="window.openSlipByIndex(${slipIdx})" class="slip-link" ${linkColorStyle} title="View Slip">${descText || 'View Slip'}</a>`;
                 }
 
                 const row = document.createElement('tr');
                 row.innerHTML = `
                     <td>${count++}</td>
                     <td>${formatDateToDMY(expense.date)}</td>
-                    <td style="text-align: left;">${descHtml}</td>
-                    <td class="text-right">${formatPlainNum(recVal)}</td>
+                    <td style="text-align: left; ${descColorStyle}">${descHtml}</td>
+                    <td class="text-right" style="${recCellStyle}">${recDisplayHtml}</td>
                     <td class="text-right">${formatPlainNum(sentVal)}</td>
                 `;
                 expenseList.appendChild(row);
