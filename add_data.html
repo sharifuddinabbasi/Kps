@@ -613,11 +613,11 @@
                 </div>
                 <div class="modal-group">
                     <label id="modal-label-rec">Received</label>
-                    <input type="number" id="modal-received" class="modal-input" step="any">
+                    <input type="text" id="modal-received" class="modal-input" inputmode="decimal" placeholder="0">
                 </div>
                 <div class="modal-group">
                     <label id="modal-label-sent">Sent</label>
-                    <input type="number" id="modal-sent" class="modal-input" step="any">
+                    <input type="text" id="modal-sent" class="modal-input" inputmode="decimal" placeholder="0">
                 </div>
             </div>
             <div class="modal-footer">
@@ -649,11 +649,11 @@
                 </div>
                 <div class="modal-group">
                     <label id="add-modal-label-rec">Received</label>
-                    <input type="number" id="add-modal-received" class="modal-input" step="any" placeholder="0">
+                    <input type="text" id="add-modal-received" class="modal-input" inputmode="decimal" placeholder="0">
                 </div>
                 <div class="modal-group">
                     <label id="add-modal-label-sent">Sent</label>
-                    <input type="number" id="add-modal-sent" class="modal-input" step="any" placeholder="0">
+                    <input type="text" id="add-modal-sent" class="modal-input" inputmode="decimal" placeholder="0">
                 </div>
             </div>
             <div class="modal-footer">
@@ -1034,6 +1034,9 @@
         const addModalLabelRec = document.getElementById('add-modal-label-rec');
         const addModalLabelSent = document.getElementById('add-modal-label-sent');
 
+
+        [modalReceived, modalSent, addModalReceived, addModalSent].forEach(attachAmountInputBehavior);
+
         const monthNames = [
             "January", "February", "March", "April", "May", "June",
             "July", "August", "September", "October", "November", "December"
@@ -1052,6 +1055,38 @@
             const mm = String(d.getMonth() + 1).padStart(2, '0');
             const dd = String(d.getDate()).padStart(2, '0');
             return `${yyyy}-${mm}-${dd}`;
+        }
+
+
+        function parseSignedAmount(rawVal) {
+            if (rawVal === undefined || rawVal === null) return 0;
+            const cleaned = String(rawVal).replace(/,/g, '').replace(/[^0-9.+-]/g, '').trim();
+            if (!cleaned || cleaned === '-' || cleaned === '+') return 0;
+            const parsed = parseFloat(cleaned);
+            return isNaN(parsed) ? 0 : parsed;
+        }
+
+        function attachAmountInputBehavior(el) {
+            if (!el) return;
+            el.setAttribute('inputmode', 'decimal');
+            el.setAttribute('autocomplete', 'off');
+            el.setAttribute('autocorrect', 'off');
+            el.setAttribute('spellcheck', 'false');
+            el.addEventListener('input', () => {
+                // Allow digits, decimal point, leading '+' or '-', and remove commas/invalid chars
+                let val = el.value.replace(/,/g, '').replace(/[^0-9.+-]/g, '');
+                // Keep sign only at the very start if typed
+                const firstChar = val.charAt(0);
+                const rest = val.slice(1).replace(/[+-]/g, '');
+                if (firstChar === '+' || firstChar === '-') {
+                    val = firstChar + rest;
+                } else {
+                    val = val.replace(/[+-]/g, '');
+                }
+                if (el.value !== val) {
+                    el.value = val;
+                }
+            });
         }
 
         let allExpensesData = [];
@@ -1320,8 +1355,9 @@
                 input.value = currentVal !== undefined && currentVal !== null ? currentVal : '';
 
                 if (inputType === 'number') {
+                    input.type = 'text';
                     input.style.textAlign = 'right';
-                    input.step = 'any';
+                    attachAmountInputBehavior(input);
                 } else if (fieldName === 'desc') {
                     input.style.textAlign = 'left';
                 } else {
@@ -1342,7 +1378,7 @@
 
                     let newVal = input.value;
                     if (inputType === 'number') {
-                        newVal = parseFloat(newVal) || 0;
+                        newVal = parseSignedAmount(newVal);
                     } else if (fieldName === 'slip') {
                         newVal = formatDrivePreviewUrl(newVal);
                     } else {
@@ -1472,8 +1508,8 @@
                         <td><input type="date" id="date" required></td>
                         <td><input type="text" id="desc" placeholder="Desc" required></td>
                         <td><input type="text" id="slip" placeholder="URL"></td>
-                        <td><input type="number" id="received" placeholder="${firstColHeader}" step="1"></td>
-                        <td><input type="number" id="sent" placeholder="${secondColHeader}" step="1"></td>
+                        <td><input type="text" id="received" placeholder="${firstColHeader}" inputmode="decimal"></td>
+                        <td><input type="text" id="sent" placeholder="${secondColHeader}" inputmode="decimal"></td>
                         <td>-</td>
                         <td class="action-col"><button type="button" id="submit-btn" class="add-btn">Add</button></td>
                     `;
@@ -1501,6 +1537,8 @@
                         nextSnoCell.addEventListener('click', openAddModal);
                     }
 
+                    attachAmountInputBehavior(document.getElementById('received'));
+                    attachAmountInputBehavior(document.getElementById('sent'));
                     const submitBtn = document.getElementById('submit-btn');
                     if (submitBtn) {
                         submitBtn.addEventListener('click', handleAddRecord);
@@ -1869,8 +1907,8 @@
             const newDate = modalDate.value;
             const newDesc = modalDesc.value.trim();
             const newSlip = formatDrivePreviewUrl(modalSlip.value);
-            const newRec = parseFloat(modalReceived.value) || 0;
-            const newSent = parseFloat(modalSent.value) || 0;
+            const newRec = parseSignedAmount(modalReceived.value);
+            const newSent = parseSignedAmount(modalSent.value);
 
             if (!newDesc) {
                 alert("Please Description likhein!");
@@ -1905,8 +1943,8 @@
             const newDate = addModalDate.value;
             const newDesc = addModalDesc.value.trim();
             const newSlip = formatDrivePreviewUrl(addModalSlip.value);
-            const newRec = parseFloat(addModalReceived.value) || 0;
-            const newSent = parseFloat(addModalSent.value) || 0;
+            const newRec = parseSignedAmount(addModalReceived.value);
+            const newSent = parseSignedAmount(addModalSent.value);
 
             if (!newDesc) {
                 alert("Please Description likhein!");
@@ -1968,8 +2006,8 @@
                 date: dateInput ? dateInput.value : '',
                 desc: descInput ? descInput.value : '',
                 slip: slipInput ? formatDrivePreviewUrl(slipInput.value) : '',
-                received: receivedInput ? (parseFloat(receivedInput.value) || 0) : 0,
-                sent: sentInput ? (parseFloat(sentInput.value) || 0) : 0,
+                received: receivedInput ? parseSignedAmount(receivedInput.value) : 0,
+                sent: sentInput ? parseSignedAmount(sentInput.value) : 0,
                 createdAt: new Date()
             });
 
