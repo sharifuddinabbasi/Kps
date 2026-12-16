@@ -1224,9 +1224,13 @@
                     const recPlus = !!expense.receivedPlus;
                     const sentPlus = !!expense.sentPlus;
 
-                    totalReceived += recVal;
-                    totalSent += sentVal;
-                    runningSubTotal = runningSubTotal + recVal - sentVal;
+                    const isExcludedMarketRow = isAcAccount(selectedAccount) && index === 0 && (expense.desc || '').toLowerCase().trim().startsWith('market');
+
+                    if (!isExcludedMarketRow) {
+                        totalReceived += recVal;
+                        totalSent += sentVal;
+                        runningSubTotal = runningSubTotal + recVal - sentVal;
+                    }
 
                     const rawSlipVal = expense.slip || expense.slipUrl || '';
                     const slipVal = formatDrivePreviewUrl(rawSlipVal);
@@ -1281,8 +1285,8 @@
                     if (sentDisp.sign === 'plus') tdSent.style.color = '#1e8e3e';
                     makeCellEditable(tdSent, id, 'sent', sentVal, 'number', 'sentPlus', sentPlus);
 
-                    const tdSub = document.createElement('td'); tdSub.className = 'text-right'; tdSub.style.fontWeight = 'bold'; tdSub.innerText = subDisp.text;
-                    tdSub.style.color = subDisp.sign === 'minus' ? '#dc3545' : (subDisp.sign === 'plus' ? '#1e8e3e' : '#dc3545');
+                    const tdSub = document.createElement('td'); tdSub.className = 'text-right'; tdSub.style.fontWeight = 'bold'; tdSub.innerText = isExcludedMarketRow ? '-' : subDisp.text;
+                    tdSub.style.color = isExcludedMarketRow ? '#333' : (subDisp.sign === 'minus' ? '#dc3545' : (subDisp.sign === 'plus' ? '#1e8e3e' : '#dc3545'));
 
                     row.appendChild(tdSno); row.appendChild(tdDate); row.appendChild(tdDesc); row.appendChild(tdSlip);
                     row.appendChild(tdRec); row.appendChild(tdSent); row.appendChild(tdSub);
