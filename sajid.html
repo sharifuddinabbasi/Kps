@@ -126,6 +126,8 @@
         th { background-color: #f2f2f2; font-weight: bold; position: sticky; top: 0; z-index: 10; line-height: 1.1; }
         tr:nth-child(even) { background-color: #f9f9f9; }
         tbody tr { height: clamp(26px, 1vw + 20px, 32px); }
+        tr.slip-row { cursor: pointer; }
+        tr.slip-row:hover { background-color: #eef6ff !important; }
         
         .slip-link { color: #007bff; font-weight: bold; text-decoration: none !important; cursor: pointer; }
         .slip-link:hover { color: #0056b3; text-decoration: none !important; }
@@ -242,32 +244,6 @@
             overflow: auto;
         }
 
-        .account-select-group {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            width: 100%;
-            margin-bottom: 8px;
-            flex-wrap: nowrap;
-        }
-        .account-select-group label {
-            font-size: clamp(11px, 0.7vw + 7px, 13px);
-            font-weight: bold;
-            color: #333;
-            white-space: nowrap;
-        }
-        .account-select {
-            flex: 1;
-            padding: 4px 8px;
-            font-size: clamp(12px, 0.8vw + 8px, 15px);
-            border-radius: 4px;
-            border: 1px solid #007bff;
-            background-color: #e9f5ff;
-            font-weight: bold;
-            color: #007bff;
-            cursor: pointer;
-            outline: none;
-        }
         .gh-user-summary {
             display: flex;
             flex-direction: column;
@@ -278,7 +254,7 @@
         .gh-user-summary .summary {
             margin-bottom: 0;
         }
-.gh-first-word-highlight {
+        .gh-first-word-highlight {
             display: inline-block;
             background: linear-gradient(120deg, #fff176 0%, #ffd54f 100%);
             color: #111111 !important;
@@ -305,9 +281,9 @@
                     </div>
                 </div>
 
-                <div class="account-select-group">
-                    <label for="account-filter">Select Account:</label>
-                    <select id="account-filter" class="account-select">
+                <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 8px; width: 100%;">
+                    <label for="account-select" style="font-size: 12px; font-weight: bold; color: #333; white-space: nowrap;">Select Account:</label>
+                    <select id="account-select" style="padding: 4px 8px; font-size: clamp(12px, 0.8vw + 8px, 15px); border-radius: 4px; border: 1px solid #007bff; background-color: #e9f5ff; font-weight: bold; color: #007bff; cursor: pointer; flex: 1;">
                         <option value="SAJID">SAJID</option>
                         <option value="Guests House">Guests House</option>
                     </select>
@@ -328,11 +304,10 @@
                         <p id="total-sent">0</p>
                     </div>
                     <div class="card balance-card">
-                        <h3>Total</h3>
+                        <h3>Total Balance</h3>
                         <p id="total-balance">0</p>
                     </div>
                 </div>
-
                 <div id="guests-house-user-summary" class="gh-user-summary" style="display: none;"></div>
 
                 <div id="month-filter-container" class="controls-filter-row">
@@ -478,7 +453,7 @@
             const item = currentAccountSlips[currentSlipIndex];
             if (!item) return;
 
-            document.getElementById('slip-modal-account-title').innerText = item.accountTitle || 'SAJID';
+            document.getElementById('slip-modal-account-title').innerText = item.accountTitle || (accountSelect ? accountSelect.value : 'SAJID');
             document.getElementById('slip-info-date').innerText = item.date || '-';
             document.getElementById('slip-info-desc').innerText = item.desc || '-';
             document.getElementById('slip-info-amount').innerText = item.amount || '0';
@@ -532,9 +507,8 @@
             document.getElementById('slipViewerFrame').src = '';
         };
 
-        const accountFilter = document.getElementById('account-filter');
+        const accountSelect = document.getElementById('account-select');
         const pageTitle = document.getElementById('page-title');
-        const guestsHouseUserSummary = document.getElementById('guests-house-user-summary');
         const monthFilter = document.getElementById('month-filter');
         const fromDateFilter = document.getElementById('from-date-filter');
         const toDateFilter = document.getElementById('to-date-filter');
@@ -549,6 +523,22 @@
         const rowJpgBtn = document.getElementById('row-jpg-btn');
         
         const expenseList = document.getElementById('expense-list');
+
+        function attachSlipRowClick(tbodyEl) {
+            if (!tbodyEl || tbodyEl.dataset.slipRowBound === 'true') return;
+            tbodyEl.dataset.slipRowBound = 'true';
+            tbodyEl.addEventListener('click', (e) => {
+                if (e.target.closest('a')) return;
+                const tr = e.target.closest('tr.slip-row');
+                if (!tr || !tbodyEl.contains(tr)) return;
+                const idx = Number(tr.dataset.slipIndex);
+                if (!Number.isNaN(idx) && idx >= 0) {
+                    window.openSlipByIndex(idx);
+                }
+            });
+        }
+        attachSlipRowClick(expenseList);
+
         const totalReceivedDisplay = document.getElementById('total-received');
         const totalSentDisplay = document.getElementById('total-sent');
         const totalBalanceDisplay = document.getElementById('total-balance');
@@ -559,6 +549,7 @@
         const exportSummaryHolder = document.getElementById('export-summary-holder');
         const exportTimestampSpan = document.getElementById('export-timestamp-span');
         const firstSummaryCards = document.getElementById('first-summary-cards');
+        const guestsHouseUserSummary = document.getElementById('guests-house-user-summary');
 
         const exportModal = document.getElementById('exportModal');
         const fromSnoInput = document.getElementById('fromSno');
@@ -592,10 +583,10 @@
             return `${yyyy}-${mm}`;
         }
 
-        function isAccountMatch(itemAccount, selectedAccount) {
+        function isAccountMatch(itemAccount) {
             const acc = itemAccount.toLowerCase().trim();
-            const target = (selectedAccount || (accountFilter ? accountFilter.value : 'SAJID'));
-            if (target === 'Guests House') {
+            const selected = accountSelect ? accountSelect.value : 'SAJID';
+            if (selected === 'Guests House') {
                 return acc === 'guests house' || acc.includes('guests house');
             }
             return acc === 'sajid' || acc.includes('sajid');
@@ -603,7 +594,6 @@
 
         function populateMonthFilter() {
             if (!monthFilter) return;
-            const selectedAccount = accountFilter ? accountFilter.value : 'SAJID';
             const currentSelectedVal = monthFilter.value;
             const uniqueYearMonths = new Set();
 
@@ -611,7 +601,7 @@
                 const itemAccount = item.expense.account ? item.expense.account.toLowerCase() : '';
                 const d = item.expense.date;
 
-                if (isAccountMatch(itemAccount, selectedAccount) && d && d !== 'no-date') {
+                if (isAccountMatch(itemAccount) && d && d !== 'no-date') {
                     const parts = d.split('-');
                     if (parts.length >= 2) {
                         uniqueYearMonths.add(`${parts[0]}-${parts[1]}`);
@@ -738,8 +728,14 @@
         if (modalBtnAll) modalBtnAll.onclick = window.processExportAll;
         if (modalBtnCancel) modalBtnCancel.onclick = window.closeExportModal;
 
-        if (rowPdfBtn) rowPdfBtn.onclick = () => window.triggerDownload('table-container', (accountFilter ? accountFilter.value : 'SAJID').replace(/\s+/g, '_'), 'pdf');
-        if (rowJpgBtn) rowJpgBtn.onclick = () => window.triggerDownload('table-container', (accountFilter ? accountFilter.value : 'SAJID').replace(/\s+/g, '_'), 'jpg');
+        if (rowPdfBtn) rowPdfBtn.onclick = () => {
+            const acc = accountSelect ? accountSelect.value : 'SAJID';
+            window.triggerDownload('table-container', acc.replace(/\s+/g, '_'), 'pdf');
+        };
+        if (rowJpgBtn) rowJpgBtn.onclick = () => {
+            const acc = accountSelect ? accountSelect.value : 'SAJID';
+            window.triggerDownload('table-container', acc.replace(/\s+/g, '_'), 'jpg');
+        };
 
         function executeExport(fromSno, toSno) {
             const { elementId, fileName, format } = currentExportTarget;
@@ -750,14 +746,14 @@
 
         function downloadPDF(elementId, fileName, fromSno = null, toSno = null) {
             const element = document.getElementById(elementId);
-            const selectedAccount = accountFilter ? accountFilter.value : 'SAJID';
-            mainExportTitle.innerText = `${selectedAccount} Detail`;
+            const activeAcc = accountSelect ? accountSelect.value : 'SAJID';
+            mainExportTitle.innerText = `${activeAcc} Detail`;
             
             const card1 = firstSummaryCards.cloneNode(true);
             card1.style.display = 'flex';
             exportSummaryHolder.appendChild(card1);
 
-            if (selectedAccount === 'Guests House' && guestsHouseUserSummary && guestsHouseUserSummary.style.display !== 'none') {
+            if (activeAcc === 'Guests House' && guestsHouseUserSummary && guestsHouseUserSummary.style.display !== 'none') {
                 const ghClone = guestsHouseUserSummary.cloneNode(true);
                 ghClone.style.display = 'flex';
                 exportSummaryHolder.appendChild(ghClone);
@@ -797,14 +793,14 @@
 
         function downloadJPG(elementId, fileName, fromSno = null, toSno = null) {
             const element = document.getElementById(elementId);
-            const selectedAccount = accountFilter ? accountFilter.value : 'SAJID';
-            mainExportTitle.innerText = `${selectedAccount} Detail`;
+            const activeAcc = accountSelect ? accountSelect.value : 'SAJID';
+            mainExportTitle.innerText = `${activeAcc} Detail`;
 
             const card1 = firstSummaryCards.cloneNode(true);
             card1.style.display = 'flex';
             exportSummaryHolder.appendChild(card1);
 
-            if (selectedAccount === 'Guests House' && guestsHouseUserSummary && guestsHouseUserSummary.style.display !== 'none') {
+            if (activeAcc === 'Guests House' && guestsHouseUserSummary && guestsHouseUserSummary.style.display !== 'none') {
                 const ghClone = guestsHouseUserSummary.cloneNode(true);
                 ghClone.style.display = 'flex';
                 exportSummaryHolder.appendChild(ghClone);
@@ -839,7 +835,7 @@
             });
         }
 
-const ghWordColorPalette = [
+        const ghWordColorPalette = [
             { bg: 'linear-gradient(120deg, #fffde7 0%, #fff9c4 100%)', border: '#ffee58', shadow: '0 0 5px rgba(255, 249, 196, 0.7), 0 1px 2px rgba(0,0,0,0.08)' },
             { bg: 'linear-gradient(120deg, #e0f7fa 0%, #b2ebf2 100%)', border: '#80deea', shadow: '0 0 5px rgba(178, 235, 242, 0.7), 0 1px 2px rgba(0,0,0,0.08)' },
             { bg: 'linear-gradient(120deg, #fce4ec 0%, #f8bbd0 100%)', border: '#f48fb1', shadow: '0 0 5px rgba(248, 187, 208, 0.7), 0 1px 2px rgba(0,0,0,0.08)' },
@@ -879,7 +875,7 @@ const ghWordColorPalette = [
             return `background: ${pal.bg}; color: #111111 !important; font-weight: 800; padding: 1px 6px; border-radius: 4px; border: 1px solid ${pal.border}; box-shadow: ${pal.shadow}; display: inline-block;`;
         }
 
-        function formatGuestsHouseDesc(rawDescHtml, plainDescText, hasSlipLink, slipIdx, linkColorStyle) {
+        function formatGuestsHouseDesc(plainDescText, hasSlipLink, slipIdx) {
             if (!plainDescText || plainDescText === '-') return '-';
             const trimmed = plainDescText.trim();
             const spaceIdx = trimmed.search(/\s+/);
@@ -891,12 +887,12 @@ const ghWordColorPalette = [
             const combinedContent = `${highlightedFirstWord}${restText}`;
 
             if (hasSlipLink) {
-                return `<a href="javascript:void(0)" onclick="window.openSlipByIndex(${slipIdx})" class="slip-link" ${linkColorStyle} title="View Slip">${combinedContent}</a>`;
+                return `<a href="javascript:void(0)" onclick="window.openSlipByIndex(${slipIdx})" class="slip-link" title="View Slip">${combinedContent}</a>`;
             }
             return combinedContent;
         }
 
-                function formatDateToDMY(dateStr) {
+        function formatDateToDMY(dateStr) {
             if (!dateStr) return '-';
             const parts = dateStr.split('-');
             if (parts.length === 3) {
@@ -913,8 +909,9 @@ const ghWordColorPalette = [
                 guestsHouseUserSummary.style.display = 'none';
             }
 
-            const selectedAccount = accountFilter ? accountFilter.value : 'SAJID';
+            const selectedAccount = accountSelect ? accountSelect.value : 'SAJID';
             if (pageTitle) pageTitle.innerText = `${selectedAccount} Detail`;
+            document.title = `${selectedAccount} - Khan Petroleum Service`;
 
             const searchTerm = searchInput.value.trim().toLowerCase();
             const currentSelectedMonth = monthFilter ? monthFilter.value : 'all';
@@ -949,7 +946,7 @@ const ghWordColorPalette = [
                     allExpensesData.forEach(item => {
                         const itemAccount = item.expense.account ? item.expense.account.toLowerCase() : '';
                         const itemDate = item.expense.date || '';
-                        if (isAccountMatch(itemAccount, selectedAccount)) {
+                        if (isAccountMatch(itemAccount)) {
                             if (itemDate && itemDate < startOfCurrentMonth) {
                                 prevBalance += (Number(item.expense.received) || 0) - (Number(item.expense.sent) || 0);
                             }
@@ -967,23 +964,11 @@ const ghWordColorPalette = [
                 totalReceived += prevBalance;
                 const vRow = document.createElement('tr');
                 vRow.style.backgroundColor = '#fdfbf7';
-                let vDescColor = '#555';
-                let vRecColor = '#555';
-                let vRecDisplay = formatPlainNum(prevBalance);
-                if (prevBalance > 0) {
-                    vDescColor = '#28a745';
-                    vRecColor = '#28a745';
-                    vRecDisplay = `+${formatPlainNum(prevBalance)}`;
-                } else if (prevBalance < 0) {
-                    vDescColor = '#dc3545';
-                    vRecColor = '#dc3545';
-                    vRecDisplay = `-${formatPlainNum(Math.abs(prevBalance))}`;
-                }
                 vRow.innerHTML = `
                     <td>${count++}</td>
                     <td>${vDateFormatted}</td>
-                    <td style="text-align: left; font-weight: bold; color: ${vDescColor};">Old dues Month of ${prevMonthName}</td>
-                    <td class="text-right" style="font-weight: bold; color: ${vRecColor};">${vRecDisplay}</td>
+                    <td style="text-align: left; font-weight: bold; color: #555;">Old dues Month of ${prevMonthName}</td>
+                    <td class="text-right">${formatPlainNum(prevBalance)}</td>
                     <td class="text-right">0</td>
                 `;
                 expenseList.appendChild(vRow);
@@ -993,7 +978,7 @@ const ghWordColorPalette = [
                 const itemAccount = item.expense.account ? item.expense.account.toLowerCase() : '';
                 const itemDate = item.expense.date || '';
 
-                if (!isAccountMatch(itemAccount, selectedAccount)) return;
+                if (!isAccountMatch(itemAccount)) return;
 
                 if (!checkDateInRange(itemDate, currentSelectedMonth, fromDateVal, toDateVal)) {
                     return;
@@ -1015,7 +1000,7 @@ const ghWordColorPalette = [
                 totalReceived += recVal;
                 totalSent += sentVal;
 
-                if (selectedAccount === 'Guests House' && descText) {
+                if (selectedAccount === 'Guests House' && descText.trim()) {
                     const firstWord = descText.trim().split(/\s+/)[0];
                     if (firstWord) {
                         const key = firstWord.toLowerCase();
@@ -1029,47 +1014,19 @@ const ghWordColorPalette = [
                 }
 
                 const slipUrl = formatDrivePreviewUrl(expense.slipUrl || expense.slip || '');
-                const hasSlipLink = Boolean(slipUrl);
                 let amountDisplayText = '';
-                if (recVal !== 0 && sentVal !== 0) {
+                if (recVal > 0 && sentVal > 0) {
                     amountDisplayText = `Rec: ${formatPlainNum(recVal)} | Sent: ${formatPlainNum(sentVal)}`;
-                } else if (recVal !== 0) {
+                } else if (recVal > 0) {
                     amountDisplayText = `Received: ${formatPlainNum(recVal)}`;
-                } else if (sentVal !== 0) {
+                } else if (sentVal > 0) {
                     amountDisplayText = `Sent: ${formatPlainNum(sentVal)}`;
                 } else {
                     amountDisplayText = '0';
                 }
 
-                let recDisplayHtml = formatPlainNum(recVal);
-                let rowAccentColor = '';
-                if (recVal > 0) {
-                    recDisplayHtml = `+${formatPlainNum(recVal)}`;
-                    rowAccentColor = '#28a745';
-                } else if (recVal < 0) {
-                    recDisplayHtml = `-${formatPlainNum(Math.abs(recVal))}`;
-                    rowAccentColor = '#dc3545';
-                } else {
-                    recDisplayHtml = '0';
-                }
-
-                let descColorStyle = rowAccentColor ? `color: ${rowAccentColor}; font-weight: bold;` : '';
-                let linkColorStyle = rowAccentColor ? `style="color: ${rowAccentColor} !important; font-weight: bold;"` : '';
-                let recCellStyle = rowAccentColor ? `color: ${rowAccentColor}; font-weight: bold;` : '';
-                let sentCellStyle = '';
-
-                if (sentVal !== 0) {
-                    descColorStyle = 'color: #dc3545; font-weight: bold;';
-                    linkColorStyle = 'style="color: #dc3545 !important; font-weight: bold;"';
-                    sentCellStyle = 'color: #dc3545; font-weight: bold;';
-                }
-
-                if (hasSlipLink) {
-                    recCellStyle = 'color: #007bff; font-weight: bold;';
-                    sentCellStyle = 'color: #007bff; font-weight: bold;';
-                }
-
                 let slipIdx = -1;
+                const hasSlipLink = Boolean(slipUrl);
                 if (hasSlipLink) {
                     slipIdx = currentAccountSlips.length;
                     currentAccountSlips.push({
@@ -1082,19 +1039,24 @@ const ghWordColorPalette = [
                 }
 
                 let descHtml = descText || '-';
-                if (selectedAccount === 'Guests House' && descText) {
-                    descHtml = formatGuestsHouseDesc(descText, descText, hasSlipLink, slipIdx, linkColorStyle);
+                if (selectedAccount === 'Guests House' && descText.trim()) {
+                    descHtml = formatGuestsHouseDesc(descText, hasSlipLink, slipIdx);
                 } else if (hasSlipLink) {
-                    descHtml = `<a href="javascript:void(0)" onclick="window.openSlipByIndex(${slipIdx})" class="slip-link" ${linkColorStyle} title="View Slip">${descText || 'View Slip'}</a>`;
+                    descHtml = `<a href="javascript:void(0)" onclick="window.openSlipByIndex(${slipIdx})" class="slip-link" title="View Slip">${descText || 'View Slip'}</a>`;
                 }
 
                 const row = document.createElement('tr');
+                if (hasSlipLink && slipIdx >= 0) {
+                    row.classList.add('slip-row');
+                    row.dataset.slipIndex = String(slipIdx);
+                    row.title = 'Click anywhere on this row to view slip';
+                }
                 row.innerHTML = `
                     <td>${count++}</td>
                     <td>${formatDateToDMY(expense.date)}</td>
-                    <td style="text-align: left; ${descColorStyle}">${descHtml}</td>
-                    <td class="text-right" style="${recCellStyle}">${recDisplayHtml}</td>
-                    <td class="text-right" style="${sentCellStyle}">${formatPlainNum(sentVal)}</td>
+                    <td style="text-align: left;">${descHtml}</td>
+                    <td class="text-right">${formatPlainNum(recVal)}</td>
+                    <td class="text-right">${formatPlainNum(sentVal)}</td>
                 `;
                 expenseList.appendChild(row);
             });
@@ -1150,15 +1112,11 @@ const ghWordColorPalette = [
             renderData();
         });
 
-        if (accountFilter) {
-            accountFilter.addEventListener('change', () => {
-                if (fromDateFilter) fromDateFilter.value = '';
-                if (toDateFilter) toDateFilter.value = '';
-                isInitialLoad = true;
-                populateMonthFilter();
-                renderData();
-            });
-        }
+        if (accountSelect) accountSelect.addEventListener('change', () => {
+            isInitialLoad = true;
+            populateMonthFilter();
+            renderData();
+        });
         if (monthFilter) monthFilter.addEventListener('change', renderData);
         if (fromDateFilter) fromDateFilter.addEventListener('change', renderData);
         if (toDateFilter) toDateFilter.addEventListener('change', renderData);

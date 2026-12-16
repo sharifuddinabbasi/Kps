@@ -126,6 +126,8 @@
         th { background-color: #f2f2f2; font-weight: bold; position: sticky; top: 0; z-index: 10; line-height: 1.1; }
         tr:nth-child(even) { background-color: #f9f9f9; }
         tbody tr { height: clamp(26px, 1vw + 20px, 32px); }
+        tr.slip-row { cursor: pointer; }
+        tr.slip-row:hover { background-color: #eef6ff !important; }
         
         .slip-link { color: #007bff; font-weight: bold; text-decoration: none !important; cursor: pointer; }
         .slip-link:hover { color: #0056b3; text-decoration: none !important; }
@@ -489,6 +491,22 @@
         const rowJpgBtn = document.getElementById('row-jpg-btn');
         
         const expenseList = document.getElementById('expense-list');
+
+        function attachSlipRowClick(tbodyEl) {
+            if (!tbodyEl || tbodyEl.dataset.slipRowBound === 'true') return;
+            tbodyEl.dataset.slipRowBound = 'true';
+            tbodyEl.addEventListener('click', (e) => {
+                if (e.target.closest('a')) return;
+                const tr = e.target.closest('tr.slip-row');
+                if (!tr || !tbodyEl.contains(tr)) return;
+                const idx = Number(tr.dataset.slipIndex);
+                if (!Number.isNaN(idx) && idx >= 0) {
+                    window.openSlipByIndex(idx);
+                }
+            });
+        }
+        attachSlipRowClick(expenseList);
+
         const totalReceivedDisplay = document.getElementById('total-received');
         const totalSentDisplay = document.getElementById('total-sent');
         const totalBalanceDisplay = document.getElementById('total-balance');
@@ -871,9 +889,10 @@
                     amountDisplayText = '0';
                 }
 
+                let slipIdx = -1;
                 let descHtml = descText || '-';
                 if (slipUrl) {
-                    const slipIdx = currentAccountSlips.length;
+                    slipIdx = currentAccountSlips.length;
                     currentAccountSlips.push({
                         url: slipUrl,
                         accountTitle: 'RASHID DRIVER',
@@ -885,6 +904,11 @@
                 }
 
                 const row = document.createElement('tr');
+                if (slipUrl && slipIdx >= 0) {
+                    row.classList.add('slip-row');
+                    row.dataset.slipIndex = String(slipIdx);
+                    row.title = 'Click anywhere on this row to view slip';
+                }
                 row.innerHTML = `
                     <td>${count++}</td>
                     <td>${formatDateToDMY(expense.date)}</td>
