@@ -20,23 +20,33 @@
 
     <style>
         * { box-sizing: border-box; }
-        html, body { height: 100%; margin: 0; padding: 0; font-family: Arial, sans-serif; background-color: #f4f7f6; overflow: hidden; }
+        html, body { height: 100%; margin: 0; padding: 0; font-family: Arial, Helvetica, sans-serif; background-color: #f4f7f6; overflow: hidden; }
         .container { display: flex; flex-direction: column; height: 100vh; max-width: 900px; margin: 0 auto; background: #ffffff; padding: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); overflow-y: auto; position: relative; }
         .fixed-header { flex-shrink: 0; background: #ffffff; padding-bottom: 8px; border-bottom: 2px solid #eee; position: relative; }
         
-        .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 8px; }
-        h1 { color: #333; font-size: clamp(17px, 1.2vw + 10px, 22px); margin: 0; }
+        .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: nowrap; gap: 6px; }
+        h1 { color: #333; font-size: clamp(16px, 1.2vw + 10px, 22px); margin: 0; white-space: nowrap; }
         
-        .header-right-btns { display: flex; align-items: center; gap: 6px; }
+        .header-right-btns { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
         
+        .search-toggle-btn { background-color: #007bff; color: white; border: none; padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: clamp(10.5px, 0.6vw + 7px, 13px); font-weight: bold; }
+        .search-toggle-btn:hover { background-color: #0056b3; }
+        .search-toggle-btn.active { background-color: #dc3545; }
+
         .pdf-btn { background-color: #dc3545; color: white; border: none; padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: clamp(10.5px, 0.6vw + 7px, 13px); font-weight: bold; }
         .pdf-btn:hover { background-color: #bd2130; }
 
         .jpg-btn { background-color: #28a745; color: white; border: none; padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: clamp(10.5px, 0.6vw + 7px, 13px); font-weight: bold; }
         .jpg-btn:hover { background-color: #218838; }
 
-        .summary { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 5px; }
-        .card { flex: 1 1 calc(33.333% - 8px); min-width: 80px; padding: 6px 4px; border-radius: 6px; text-align: center; color: white; }
+        .search-container { display: none; margin-bottom: 8px; background: #eef6ff; padding: 6px 8px; border-radius: 6px; border: 1px solid #007bff; gap: 6px; align-items: center; }
+        .search-container.show { display: flex; }
+        .search-box { padding: 5px 8px; font-size: clamp(11.5px, 0.7vw + 7px, 14px); border-radius: 4px; border: 1px solid #ccc; flex: 1; outline: none; min-width: 0; }
+        .search-box:focus { border-color: #007bff; }
+        .search-cancel-btn { background-color: #dc3545; color: white; border: none; padding: 5px 10px; border-radius: 4px; font-size: clamp(11px, 0.6vw + 7px, 13px); font-weight: bold; cursor: pointer; white-space: nowrap; }
+
+        .summary { display: flex; flex-wrap: nowrap; gap: 8px; margin-bottom: 5px; }
+        .card { flex: 1 1 0; min-width: 0; padding: 6px 4px; border-radius: 6px; text-align: center; color: white; }
         .card.received-card { background-color: #28a745; }
         .card.sent-card { background-color: #007bff; }
         .card.balance-card { background-color: #dc3545; }
@@ -63,7 +73,7 @@
         .control-input { padding: 3px 6px; font-size: clamp(10.5px, 0.6vw + 7px, 13px); border-radius: 4px; border: 1px solid #007bff; background: #fff; color: #333; outline: none; }
         .reset-filter-btn { background: #6c757d; color: #fff; border: none; padding: 4px 8px; border-radius: 3px; font-size: clamp(10.5px, 0.6vw + 7px, 13px); cursor: pointer; font-weight: bold; flex-shrink: 0; line-height: 1; }
 
-        .table-portion { flex: 1 1 auto; overflow-y: auto; overflow-x: auto; margin-top: 5px; border: 1px solid #007bff; border-radius: 4px; width: 100%; margin-bottom: 10px; }
+        .table-portion { flex: 1 1 auto; overflow-y: auto; overflow-x: auto; margin-top: 5px; border: 1px solid #007bff; border-radius: 4px; width: 100%; margin-bottom: 10px; -webkit-overflow-scrolling: touch; }
 
         table { width: 100%; border-collapse: collapse; table-layout: fixed; }
         th, td { border: 1px solid #ddd; padding: clamp(5px, 0.4vw + 2px, 7px) clamp(2px, 0.3vw + 1px, 5px); text-align: center; font-size: clamp(10.5px, 0.7vw + 6.5px, 13px); vertical-align: middle; }
@@ -81,6 +91,9 @@
         .status { margin-bottom: 5px; color: #666; font-size: clamp(10px, 0.6vw + 7px, 12px); }
         .footer-text { text-align: center; font-size: clamp(11px, 0.6vw + 7px, 13px); font-weight: bold; color: #333; margin-top: 10px; margin-bottom: 10px; padding-bottom: 5px; }
 
+        .export-meta-footer { display: none; margin-top: 10px; font-size: 9px; color: #666; text-align: right; border-top: 1px dashed #ccc; padding-top: 4px; }
+        .export-mode-active .export-meta-footer { display: block !important; }
+
         .export-mode-active,
         .export-mode-active.table-portion {
             height: auto !important;
@@ -89,23 +102,41 @@
             width: 100% !important;
             box-sizing: border-box !important;
             border: none !important;
+            word-spacing: normal !important;
+            letter-spacing: normal !important;
         }
+        .export-mode-active * { word-spacing: normal !important; letter-spacing: normal !important; }
         .export-mode-active table {
             width: 100% !important;
             min-width: 100% !important;
             table-layout: fixed !important;
         }
+        .export-mode-active tbody tr { height: auto !important; }
+        .export-mode-active th { position: static !important; }
+        .export-mode-active table, .export-mode-active tbody { page-break-inside: auto !important; break-inside: auto !important; }
+        .export-mode-active tr { page-break-inside: avoid !important; break-inside: avoid !important; }
+
         .export-header-title {
             display: none;
             text-align: center;
             font-size: 18px;
             font-weight: bold;
             color: #007bff;
+            margin-bottom: 2px;
+            padding-bottom: 0;
+        }
+        .export-header-subtitle {
+            display: none;
+            text-align: center;
+            font-size: 13.5px;
+            font-weight: bold;
+            color: #333;
             margin-bottom: 12px;
             border-bottom: 2px solid #007bff;
             padding-bottom: 6px;
         }
-        .export-mode-active .export-header-title {
+        .export-mode-active .export-header-title,
+        .export-mode-active .export-header-subtitle {
             display: block !important;
         }
         .export-summary-container {
@@ -115,6 +146,26 @@
         .export-mode-active .export-summary-container {
             display: block !important;
         }
+        .pdf-export-mode .export-header-title { font-size: 24px !important; }
+        .pdf-export-mode .export-header-subtitle { font-size: 15.5px !important; }
+        .pdf-export-mode th, .pdf-export-mode td { font-size: 13.5px !important; padding: 4px 3px !important; line-height: 1.2 !important; }
+        .pdf-export-mode .card h3, .pdf-export-mode .card p { font-size: 16px !important; }
+        .jpg-export-mode .card h3, .jpg-export-mode .card p { font-size: 11px !important; }
+
+        /* Export Range Modal */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center; }
+        .modal-box { background: #fff; padding: 18px; border-radius: 8px; width: 90%; max-width: 380px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); text-align: center; font-family: Arial, sans-serif; }
+        .modal-box h3 { margin-top: 0; font-size: 16px; color: #007bff; }
+        .modal-box p { font-size: 13px; color: #444; margin-bottom: 12px; }
+        .modal-inputs { display: flex; justify-content: space-around; gap: 8px; margin: 12px 0; align-items: center; }
+        .modal-inputs div { display: flex; flex-direction: column; align-items: flex-start; }
+        .modal-inputs label { font-size: 11px; font-weight: bold; color: #555; margin-bottom: 3px; }
+        .modal-inputs input { width: 80px; padding: 5px; font-size: 12px; border: 1px solid #ccc; border-radius: 4px; text-align: center; }
+        .modal-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 15px; }
+        .modal-btn { padding: 8px 12px; font-size: 12px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
+        .btn-all { background: #28a745; color: white; }
+        .btn-range { background: #007bff; color: white; }
+        .btn-cancel { background: #6c757d; color: white; margin-top: 4px; }
 
         /* Full-Page Slip Viewer Styles (Bina Black Box Ke) */
         #slipViewerModal {
@@ -153,7 +204,18 @@
             flex-shrink: 0;
         }
         .slip-info-date { color: #007bff; white-space: nowrap; flex-shrink: 0; }
-        .slip-info-desc { flex: 1; text-align: center; color: #333; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .slip-info-desc {
+            flex: 1;
+            text-align: center;
+            color: #333;
+            white-space: normal;
+            word-break: break-word;
+            line-height: 1.25;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
         .slip-info-amount { color: #dc3545; white-space: nowrap; flex-shrink: 0; }
         .slip-nav-bar {
             display: flex;
@@ -181,6 +243,7 @@
         .slip-iframe-wrapper {
             position: relative;
             flex: 1 1 auto;
+            touch-action: pan-y pinch-zoom;
             width: 100%;
             height: 100%;
             background: #ffffff;
@@ -197,9 +260,15 @@
             <div class="header-top">
                 <h1>Detail. Altaf Rent A Car</h1>
                 <div class="header-right-btns">
+                    <button type="button" id="search-toggle-btn" class="search-toggle-btn">Search</button>
                     <button type="button" onclick="triggerDownload('pdf')" class="pdf-btn">PDF</button>
                     <button type="button" onclick="triggerDownload('jpg')" class="jpg-btn">JPG</button>
                 </div>
+            </div>
+
+            <div id="search-container" class="search-container">
+                <input type="text" id="search-input" class="search-box" placeholder="Lafz, detail ya amount likhein...">
+                <button type="button" id="search-cancel-btn" class="search-cancel-btn">Cancel</button>
             </div>
             
             <div class="summary" id="summary-cards">
@@ -239,6 +308,7 @@
 
         <div id="table-container" class="table-portion">
             <div class="export-header-title">Account Detail Altaf Rent A Car</div>
+            <div id="main-export-subtitle" class="export-header-subtitle"></div>
             <div id="export-summary-holder" class="export-summary-container"></div>
 
             <table id="main-data-table">
@@ -253,6 +323,10 @@
                 </thead>
                 <tbody id="expense-list"></tbody>
             </table>
+
+            <div id="export-meta-footer" class="export-meta-footer">
+                Report Generated on: <span id="export-timestamp-span">-</span>
+            </div>
         </div>
 
         <div class="footer-text">Created by Sharifuddin</div>
@@ -277,6 +351,29 @@
         <div class="slip-iframe-wrapper">
             <img id="slipViewerImg" src="" alt="Slip" style="max-width:100%; max-height:100%; object-fit:contain; display:none;">
             <iframe id="slipViewerFrame" src="" style="width:100%; height:100%; border:none; background:#fff; display:none;" allow="autoplay"></iframe>
+        </div>
+    </div>
+
+    <!-- Export Options Modal -->
+    <div id="exportModal" class="modal-overlay">
+        <div class="modal-box">
+            <h3>Export Options</h3>
+            <p>تمام ڈیٹا ایکسپورٹ کریں یا رو کا رینج منتخب کریں:</p>
+            <div class="modal-inputs">
+                <div>
+                    <label for="fromSno">From S.No:</label>
+                    <input type="number" id="fromSno" min="1" placeholder="1">
+                </div>
+                <div>
+                    <label for="toSno">To S.No:</label>
+                    <input type="number" id="toSno" min="1" placeholder="10">
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button type="button" id="modal-btn-range" class="modal-btn btn-range">ایکپورٹ منتخب روز (Selected Range)</button>
+                <button type="button" id="modal-btn-all" class="modal-btn btn-all">ایکپورٹ تمام ڈیٹا (All Data)</button>
+                <button type="button" id="modal-btn-cancel" class="modal-btn btn-cancel">منسوخ کریں (Cancel)</button>
+            </div>
         </div>
     </div>
 
@@ -382,6 +479,37 @@
             document.getElementById('slipViewerFrame').src = '';
         };
 
+        // Touch Swipe Support for Slip Viewer (Left/Right Finger Swipe)
+        (function initSlipSwipe() {
+            const slipWrapper = document.querySelector('.slip-iframe-wrapper');
+            if (!slipWrapper) return;
+            let touchStartX = 0;
+            let touchStartY = 0;
+
+            slipWrapper.addEventListener('touchstart', (e) => {
+                if (e.touches && e.touches.length === 1) {
+                    touchStartX = e.touches[0].clientX;
+                    touchStartY = e.touches[0].clientY;
+                }
+            }, { passive: true });
+
+            slipWrapper.addEventListener('touchend', (e) => {
+                if (!e.changedTouches || e.changedTouches.length === 0) return;
+                const touchEndX = e.changedTouches[0].clientX;
+                const touchEndY = e.changedTouches[0].clientY;
+                const diffX = touchEndX - touchStartX;
+                const diffY = touchEndY - touchStartY;
+
+                if (Math.abs(diffX) > 45 && Math.abs(diffX) > Math.abs(diffY)) {
+                    if (diffX < 0) {
+                        window.navigateSlip(1);
+                    } else {
+                        window.navigateSlip(-1);
+                    }
+                }
+            }, { passive: true });
+        })();
+
         const expenseList = document.getElementById('expense-list');
         const totalChargesDisplay = document.getElementById('total-charges');
         const totalPayDisplay = document.getElementById('total-pay');
@@ -393,8 +521,21 @@
         const toDateFilter = document.getElementById('to-date-filter');
         const clearDatesBtn = document.getElementById('clear-dates-btn');
 
+        const searchToggleBtn = document.getElementById('search-toggle-btn');
+        const searchContainer = document.getElementById('search-container');
+        const searchInput = document.getElementById('search-input');
+        const searchCancelBtn = document.getElementById('search-cancel-btn');
+
+        const exportModal = document.getElementById('exportModal');
+        const fromSnoInput = document.getElementById('fromSno');
+        const toSnoInput = document.getElementById('toSno');
+        const mainExportSubtitle = document.getElementById('main-export-subtitle');
+        const exportTimestampSpan = document.getElementById('export-timestamp-span');
+
         let allExpensesData = [];
         let isInitialLoad = true;
+        let isSearchActive = false;
+        let pendingExportFormat = 'pdf';
 
         const monthNames = [
             "January", "February", "March", "April", "May", "June",
@@ -414,6 +555,66 @@
             const mm = String(d.getMonth() + 1).padStart(2, '0');
             const dd = String(d.getDate()).padStart(2, '0');
             return `${yyyy}-${mm}-${dd}`;
+        }
+
+        function formatYMToMonthYear(ym) {
+            if (!ym || ym === 'all') return '';
+            const parts = ym.split('-');
+            if (parts.length >= 2) {
+                const mIndex = parseInt(parts[1], 10) - 1;
+                if (mIndex >= 0 && mIndex < 12) return `${monthNames[mIndex]} ${parts[0]}`;
+            }
+            return ym;
+        }
+
+        function formatYMDToFullDate(ymdStr) {
+            if (!ymdStr || ymdStr === 'no-date') return null;
+            const parts = ymdStr.trim().split('-');
+            if (parts.length !== 3) return null;
+            const mIndex = parseInt(parts[1], 10) - 1;
+            if (isNaN(mIndex) || mIndex < 0 || mIndex >= 12) return null;
+            return `${parts[2].padStart(2, '0')} ${monthNames[mIndex]} ${parts[0]}`;
+        }
+
+        function getTableExportSubtitleText() {
+            const currentSelectedMonth = monthFilter ? monthFilter.value : 'all';
+            const fromDateVal = fromDateFilter ? fromDateFilter.value : '';
+            const toDateVal = toDateFilter ? toDateFilter.value : '';
+
+            if (fromDateVal || toDateVal) {
+                const fStr = formatYMDToFullDate(fromDateVal) || 'Start';
+                const tStr = formatYMDToFullDate(toDateVal) || 'End';
+                return `Date: ${fStr} to ${tStr}`;
+            }
+            if (currentSelectedMonth && currentSelectedMonth !== 'all') {
+                return `Month of : ${formatYMToMonthYear(currentSelectedMonth)}`;
+            }
+
+            const validDates = [];
+            allExpensesData.forEach(item => {
+                const acc = item.expense.account ? item.expense.account.toLowerCase().trim() : '';
+                const isMatch = acc.includes('altaf rent a car') || acc.includes('altaf rent');
+                const d = item.expense.date;
+                if (isMatch && d && d !== 'no-date' && /^\d{4}-\d{2}-\d{2}$/.test(d)) {
+                    validDates.push(d);
+                }
+            });
+            validDates.sort();
+            if (validDates.length > 0) {
+                const startFull = formatYMDToFullDate(validDates[0]);
+                const endFull = formatYMDToFullDate(validDates[validDates.length - 1]);
+                if (startFull && endFull) return `Month of: ${startFull} to ${endFull}`;
+            }
+            return 'Month of: All Months';
+        }
+
+        function stampExportTime() {
+            const now = new Date();
+            const d = String(now.getDate()).padStart(2, '0');
+            const m = String(now.getMonth() + 1).padStart(2, '0');
+            const y = now.getFullYear();
+            const time = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            if (exportTimestampSpan) exportTimestampSpan.innerText = `${d}-${m}-${y},${time}`;
         }
 
         function getCreatedAtTime(expense) {
@@ -457,6 +658,26 @@
             }
             return true;
         }
+
+        window.toggleSearchMode = function() {
+            isSearchActive = !isSearchActive;
+            if (isSearchActive) {
+                searchContainer.classList.add('show');
+                searchToggleBtn.innerText = 'Cancel';
+                searchToggleBtn.classList.add('active');
+                searchInput.focus();
+            } else {
+                searchContainer.classList.remove('show');
+                searchToggleBtn.innerText = 'Search';
+                searchToggleBtn.classList.remove('active');
+                searchInput.value = '';
+            }
+            renderData();
+        };
+
+        if (searchToggleBtn) searchToggleBtn.addEventListener('click', window.toggleSearchMode);
+        if (searchCancelBtn) searchCancelBtn.addEventListener('click', window.toggleSearchMode);
+        if (searchInput) searchInput.addEventListener('input', renderData);
 
         function populateMonthFilter() {
             if (!monthFilter) return;
@@ -517,6 +738,7 @@
             const currentSelectedMonth = monthFilter ? monthFilter.value : 'all';
             const fromDateVal = fromDateFilter ? fromDateFilter.value : '';
             const toDateVal = toDateFilter ? toDateFilter.value : '';
+            const searchTerm = (isSearchActive && searchInput) ? searchInput.value.toLowerCase() : '';
 
             expenseList.innerHTML = '';
             let count = 1;
@@ -553,22 +775,54 @@
                     });
 
                     if (prevBalance !== 0) {
-                        showVirtualRow = true;
                         vDateFormatted = `01-${String(m).padStart(2, '0')}<br>${y}`;
+                        const vDesc = `Old dues Month of ${prevMonthName}`;
+                        if (!searchTerm) {
+                            showVirtualRow = true;
+                        } else {
+                            const cleanSearchNum = searchTerm.replace(/,/g, '').trim();
+                            const matchAmt = cleanSearchNum !== '' && (
+                                String(prevBalance).includes(cleanSearchNum) ||
+                                formatPlainNum(prevBalance).toLowerCase().includes(searchTerm.trim())
+                            );
+                            if (vDesc.toLowerCase().includes(searchTerm) || matchAmt) {
+                                showVirtualRow = true;
+                            }
+                        }
                     }
                 }
             }
 
             if (showVirtualRow) {
-                sumCharges += prevBalance;
+                const vRec = prevBalance > 0 ? prevBalance : 0;
+                const vSent = prevBalance < 0 ? Math.abs(prevBalance) : 0;
+                sumCharges += vRec;
+                sumPay += vSent;
+
+                let vDescColor = '#555';
+                let vRecColor = '#555';
+                let vSentColor = '#333';
+
+                if (vRec > 0 && vSent === 0) {
+                    vDescColor = '#dc3545';
+                    vRecColor = '#dc3545';
+                } else if (vSent > 0 && vRec === 0) {
+                    vDescColor = '#28a745';
+                    vSentColor = '#28a745';
+                } else if (vRec > 0 && vSent > 0) {
+                    vDescColor = '#dc3545';
+                    vRecColor = '#dc3545';
+                    vSentColor = '#28a745';
+                }
+
                 const vRow = document.createElement('tr');
                 vRow.style.backgroundColor = '#fdfbf7';
                 vRow.innerHTML = `
                     <td>${count++}</td>
                     <td>${vDateFormatted}</td>
-                    <td style="text-align: left; font-weight: bold; color: #555;">Old dues Month of ${prevMonthName}</td>
-                    <td class="text-right" style="font-weight: bold; white-space: nowrap;">${formatPlainNum(prevBalance)}</td>
-                    <td class="text-right" style="font-weight: bold; white-space: nowrap;">0</td>
+                    <td style="text-align: left; font-weight: bold; color: ${vDescColor};">Old dues Month of ${prevMonthName}</td>
+                    <td class="text-right" style="font-weight: bold; color: ${vRecColor}; white-space: nowrap;">${formatPlainNum(vRec)}</td>
+                    <td class="text-right" style="font-weight: bold; color: ${vSentColor}; white-space: nowrap;">${formatPlainNum(vSent)}</td>
                 `;
                 expenseList.appendChild(vRow);
             }
@@ -587,12 +841,26 @@
 
                     const recVal = exp.received || 0;
                     const sentVal = exp.sent || 0;
+                    const descText = exp.desc ? exp.desc.trim() : '';
+
+                    if (searchTerm) {
+                        const cleanSearchNum = searchTerm.replace(/,/g, '').trim();
+                        const matchAmt = cleanSearchNum !== '' && (
+                            String(recVal).includes(cleanSearchNum) ||
+                            String(sentVal).includes(cleanSearchNum) ||
+                            formatPlainNum(recVal).toLowerCase().includes(searchTerm.trim()) ||
+                            formatPlainNum(sentVal).toLowerCase().includes(searchTerm.trim())
+                        );
+                        const matchSearch = descText.toLowerCase().includes(searchTerm) || matchAmt;
+                        if (!matchSearch) return;
+                    }
 
                     sumCharges += recVal;
                     sumPay += sentVal;
 
                     const slipUrl = formatDrivePreviewUrl(exp.slipUrl || exp.slip || '');
-                    const descText = exp.desc || '';
+                    const hasSlipLink = Boolean(slipUrl);
+
                     let amountDisplayText = '';
                     if (recVal > 0 && sentVal > 0) {
                         amountDisplayText = `Charges: ${formatPlainNum(recVal)} | Pay: ${formatPlainNum(sentVal)}`;
@@ -604,8 +872,34 @@
                         amountDisplayText = '0';
                     }
 
+                    // Exact Altaf Rent A Car color coding from index.html
+                    let descColorStyle = '';
+                    let linkColorStyle = '';
+                    let recCellStyle = 'font-weight: bold; white-space: nowrap;';
+                    let sentCellStyle = 'font-weight: bold; white-space: nowrap;';
+
+                    if (recVal > 0 && sentVal === 0) {
+                        descColorStyle = 'color: #dc3545; font-weight: bold;';
+                        linkColorStyle = 'style="color: #dc3545 !important; font-weight: bold;"';
+                        recCellStyle += ' color: #dc3545;';
+                    } else if (sentVal > 0 && recVal === 0) {
+                        descColorStyle = 'color: #28a745; font-weight: bold;';
+                        linkColorStyle = 'style="color: #28a745 !important; font-weight: bold;"';
+                        sentCellStyle += ' color: #28a745;';
+                    } else if (recVal > 0 && sentVal > 0) {
+                        descColorStyle = 'color: #dc3545; font-weight: bold;';
+                        linkColorStyle = 'style="color: #dc3545 !important; font-weight: bold;"';
+                        recCellStyle += ' color: #dc3545;';
+                        sentCellStyle += ' color: #28a745;';
+                    }
+
+                    if (hasSlipLink) {
+                        recCellStyle = 'color: #007bff; font-weight: bold; white-space: nowrap;';
+                        sentCellStyle = 'color: #007bff; font-weight: bold; white-space: nowrap;';
+                    }
+
                     let descHtml = descText || '';
-                    if (slipUrl) {
+                    if (hasSlipLink) {
                         const slipIdx = currentAccountSlips.length;
                         currentAccountSlips.push({
                             url: slipUrl,
@@ -614,16 +908,16 @@
                             desc: descText || 'Slip',
                             amount: amountDisplayText
                         });
-                        descHtml = `<a href="javascript:void(0)" onclick="window.openSlipByIndex(${slipIdx})" class="slip-link" title="View Slip">${descText || 'View Slip'}</a>`;
+                        descHtml = `<a href="javascript:void(0)" onclick="window.openSlipByIndex(${slipIdx})" class="slip-link" ${linkColorStyle} title="View Slip">${descText || 'View Slip'}</a>`;
                     }
 
                     const tr = document.createElement('tr');
                     tr.innerHTML = `
                         <td>${count++}</td>
                         <td>${formatDateToDMY(exp.date)}</td>
-                        <td style="text-align: left; word-break: break-word;">${descHtml}</td>
-                        <td class="text-right" style="font-weight: bold; white-space: nowrap;">${formatPlainNum(recVal)}</td>
-                        <td class="text-right" style="font-weight: bold; white-space: nowrap;">${formatPlainNum(sentVal)}</td>
+                        <td style="text-align: left; word-break: break-word; ${descColorStyle}">${descHtml}</td>
+                        <td class="text-right" style="${recCellStyle}">${formatPlainNum(recVal)}</td>
+                        <td class="text-right" style="${sentCellStyle}">${formatPlainNum(sentVal)}</td>
                     `;
                     expenseList.appendChild(tr);
                 }
@@ -635,37 +929,90 @@
         }
 
         window.triggerDownload = function(format) {
+            pendingExportFormat = format;
+            const totalRows = expenseList.querySelectorAll('tr').length;
+            fromSnoInput.value = 1;
+            toSnoInput.value = totalRows > 0 ? totalRows : 1;
+            exportModal.style.display = 'flex';
+        };
+
+        window.closeExportModal = function() {
+            exportModal.style.display = 'none';
+        };
+
+        window.processExportAll = function() {
+            window.closeExportModal();
+            executeExport(pendingExportFormat, null, null);
+        };
+
+        window.processExportRange = function() {
+            const fromVal = parseInt(fromSnoInput.value);
+            const toVal = parseInt(toSnoInput.value);
+            const totalRows = expenseList.querySelectorAll('tr').length;
+            if (isNaN(fromVal) || isNaN(toVal) || fromVal < 1 || toVal < fromVal || fromVal > totalRows) {
+                alert('برائے مہربانی درست سیریل نمبر کا انتخاب کریں۔');
+                return;
+            }
+            window.closeExportModal();
+            executeExport(pendingExportFormat, fromVal, toVal);
+        };
+
+        document.getElementById('modal-btn-range').onclick = window.processExportRange;
+        document.getElementById('modal-btn-all').onclick = window.processExportAll;
+        document.getElementById('modal-btn-cancel').onclick = window.closeExportModal;
+
+        function executeExport(format, fromSno = null, toSno = null) {
             const element = document.getElementById('table-container');
             const summaryCards = document.getElementById('summary-cards');
             const summaryHolder = document.getElementById('export-summary-holder');
-            
+            const rows = expenseList.querySelectorAll('tr');
+            const hiddenRows = [];
+
+            if (fromSno !== null && toSno !== null) {
+                rows.forEach((row, idx) => {
+                    const currentSno = idx + 1;
+                    if (currentSno < fromSno || currentSno > toSno) {
+                        row.style.display = 'none';
+                        hiddenRows.push(row);
+                    }
+                });
+            }
+
+            if (mainExportSubtitle) mainExportSubtitle.innerText = getTableExportSubtitleText();
+            stampExportTime();
+
             summaryHolder.innerHTML = '';
             const clonedSummary = summaryCards.cloneNode(true);
             summaryHolder.appendChild(clonedSummary);
 
-            element.classList.add('export-mode-active');
-
             if (format === 'pdf') {
+                element.classList.add('export-mode-active', 'pdf-export-mode');
                 const opt = {
                     margin:       [8, 8, 8, 8],
                     filename:     `Account_Detail_Altaf_Rent_A_Car.pdf`,
                     image:        { type: 'jpeg', quality: 0.98 },
-                    html2canvas:  { scale: 2, useCORS: true, scrollY: 0 },
-                    jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+                    html2canvas:  { scale: 2, useCORS: true, letterRendering: true, scrollY: 0 },
+                    jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' },
+                    pagebreak:    { mode: ['css', 'legacy'], avoid: ['tr', '.summary', '.export-meta-footer'] }
                 };
                 html2pdf().set(opt).from(element).save().then(() => {
-                    element.classList.remove('export-mode-active');
+                    element.classList.remove('export-mode-active', 'pdf-export-mode');
+                    hiddenRows.forEach(row => row.style.display = '');
+                    summaryHolder.innerHTML = '';
                 });
             } else if (format === 'jpg') {
-                html2canvas(element, { scale: 2, useCORS: true, scrollY: 0 }).then(canvas => {
+                element.classList.add('export-mode-active', 'jpg-export-mode');
+                html2canvas(element, { scale: 2, useCORS: true, letterRendering: true, scrollY: 0 }).then(canvas => {
                     const link = document.createElement('a');
                     link.download = `Account_Detail_Altaf_Rent_A_Car.jpg`;
                     link.href = canvas.toDataURL('image/jpeg', 0.98);
                     link.click();
-                    element.classList.remove('export-mode-active');
+                    element.classList.remove('export-mode-active', 'jpg-export-mode');
+                    hiddenRows.forEach(row => row.style.display = '');
+                    summaryHolder.innerHTML = '';
                 });
             }
-        };
+        }
 
         onSnapshot(q, (snapshot) => {
             allExpensesData = [];
