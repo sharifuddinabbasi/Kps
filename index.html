@@ -16,9 +16,9 @@
     <style>
         * { box-sizing: border-box; }
         html, body { height: 100%; margin: 0; padding: 0; font-family: Arial, Helvetica, sans-serif; background-color: #f4f7f6; overflow: hidden; }
-        .container { display: flex; flex-direction: column; height: 100vh; max-width: 900px; margin: 0 auto; background: #ffffff; padding: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); overflow-y: auto; position: relative; }
+        .container { display: flex; flex-direction: column; height: 100vh; max-width: 900px; margin: 0 auto; background: #ffffff; padding: 2px 12px 12px 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); overflow-y: auto; position: relative; }
         .fixed-header { flex-shrink: 0; background: #ffffff; padding-bottom: 8px; border-bottom: 2px solid #eee; position: relative; }
-        .brand-title-main { text-align: center; font-size: clamp(24px, 6vw, 34px); font-weight: 900; color: #e5a108; text-transform: uppercase; letter-spacing: 0.5px; margin: 0 0 6px 0; white-space: nowrap; text-shadow: 0 1px 0 #b37402, 0 2px 0 #8c5700, 0 3px 0 #663d00, 0 4px 5px rgba(0, 0, 0, 0.45); }
+        .brand-title-main { text-align: center; font-size: clamp(24px, 6vw, 34px); font-weight: 900; color: #e5a108; text-transform: uppercase; letter-spacing: 0.5px; margin: 0; line-height: 1.05; white-space: nowrap; text-shadow: 0 1px 0 #b37402, 0 2px 0 #8c5700, 0 3px 0 #663d00, 0 4px 5px rgba(0, 0, 0, 0.45); }
         .top-action-bar { display: flex; justify-content: flex-end; align-items: center; margin-bottom: 8px; gap: 8px; width: 100%; }
         .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: nowrap; gap: 8px; width: 100%; }
         h1 { color: #333; font-size: clamp(17px, 1.2vw + 10px, 22px); margin: 0; }
@@ -108,21 +108,20 @@
         #table-container.pdf-export-mode th, #table-container.pdf-export-mode td { font-size: 14px !important; padding: 4px 3px !important; line-height: 1.2 !important; word-break: keep-all !important; word-wrap: break-word !important; }
         .pdf-export-mode .card h3, .pdf-export-mode .card p { font-size: 18px !important; }
         .jpg-export-mode .card h3, .jpg-export-mode .card p { font-size: 11px !important; }
-        #monthly-summary-section { display: flex; flex-direction: column; width: 100%; padding: 2px; margin-top: 15px; margin-bottom: 25px; background: #dc3545; border-radius: 12px; }
+        #monthly-summary-section { display: flex; flex-direction: column; width: 100%; padding: 2px; margin-top: 2px; margin-bottom: 6px; background: #dc3545; border-radius: 12px; }
         .ms-border-layer-1 { background: #ffffff; padding: 1px; border-radius: 10px; }
         .ms-border-layer-2 { background: #28a745; padding: 2px; border-radius: 8px; }
         .ms-border-layer-3 { background: #ffffff; padding: 1px; border-radius: 6px; }
-        .ms-border-layer-4 { display: flex; flex-direction: column; width: 100%; padding: 8px; background: #fff; border: 2px solid #e5a108; border-radius: 5px; }
-        .monthly-summary-divider { width: 100%; height: 3px; background-color: #007bff; margin-bottom: 15px; }
-        .ms-header-row { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #007bff; padding-bottom: 8px; margin-bottom: 10px; gap: 6px; position: relative; z-index: 1; }
+        .ms-border-layer-4 { display: flex; flex-direction: column; width: 100%; padding: 5px 8px; background: #fff; border: 2px solid #e5a108; border-radius: 5px; }
+        .ms-header-row { display: flex; justify-content: space-between; align-items: center; padding-bottom: 3px; margin-bottom: 3px; gap: 6px; position: relative; z-index: 1; }
         .ms-title { font-size: clamp(17px, 1.3vw + 10px, 21px); font-weight: bold; color: #333; margin: 0; letter-spacing: 0.2px; }
         .ms-export-subtitle { display: none; font-size: 14px; font-weight: bold; color: #007bff; margin-top: 4px; }
         .ms-clean-export-active .ms-export-subtitle { display: block !important; }
         .ms-header-right-btns { display: flex; align-items: center; gap: 5px; }
-        .ms-month-row { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; background: #f8faff; padding: 8px; border-radius: 4px; border: 1px dashed #007bff; position: relative; z-index: 1; }
+        .ms-month-row { display: flex; flex-direction: column; gap: 4px; margin-bottom: 3px; background: #f8faff; padding: 5px 8px; border-radius: 4px; border: 1px dashed #007bff; position: relative; z-index: 1; }
         .ms-month-row label { font-size: clamp(11px, 0.7vw + 7.5px, 14px); color: #333; font-weight: bold; letter-spacing: 0.2px; flex-shrink: 0; }
         .ms-select { padding: 4px 10px; font-size: clamp(12px, 0.8vw + 8px, 14px); border-radius: 4px; border: 1px solid #007bff; background: #fff; font-weight: bold; color: #007bff; outline: none; flex: 1; }
-        .ms-table-container { border: 1px solid #28a745; border-radius: 4px; overflow-x: auto; overflow-y: auto; max-height: 300px; margin-bottom: 8px; -webkit-overflow-scrolling: touch; position: relative; z-index: 1; }
+        .ms-table-container { border: 1px solid #28a745; border-radius: 4px; overflow-x: auto; overflow-y: visible; max-height: none; margin-bottom: 2px; position: relative; z-index: 1; }
         .ms-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
         .ms-table th, .ms-table td { border: 1px solid #ddd; padding: clamp(6px, 0.6vw + 3px, 9px) clamp(4px, 0.4vw + 2px, 8px); font-size: clamp(11.5px, 0.8vw + 7px, 14px); vertical-align: middle; letter-spacing: 0.2px; }
         .ms-table th { background-color: #e8f5e9; color: #2e7d32; font-weight: bold; position: sticky; top: 0; z-index: 10; text-shadow: 0 1px 0 #ffffff, 0 2px 2px rgba(46, 125, 50, 0.35); }
@@ -133,12 +132,12 @@
         .ms-subtext-desc { text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .ms-subtext-amt { text-align: right; white-space: nowrap; flex-shrink: 0; margin-left: auto; }
         .ms-table td.clickable-val { color: #dc3545 !important; font-weight: bold; font-size: clamp(13.5px, 0.9vw + 8px, 16px); text-align: right; cursor: pointer; text-decoration: none !important; letter-spacing: 0.2px; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8), 0 1px 2px rgba(220, 53, 69, 0.25); }
-        .ms-dues-table-container { border: 1px solid #007bff; border-radius: 4px; overflow-x: auto; margin-bottom: 6px; margin-top: 15px; position: relative; z-index: 1; }
+        .ms-dues-table-container { border: 1px solid #007bff; border-radius: 4px; overflow-x: auto; margin-bottom: 4px; margin-top: 8px; position: relative; z-index: 1; }
         .ms-dues-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
         .ms-dues-table th, .ms-dues-table td { border: 1px solid #ddd; padding: clamp(5px, 0.5vw + 2px, 7px) clamp(4px, 0.4vw + 2px, 8px); font-size: clamp(11px, 0.7vw + 6px, 13.5px); vertical-align: middle; }
         .ms-dues-table th { background-color: #e9f5ff; color: #007bff; font-weight: bold; text-shadow: 0 1px 0 #ffffff, 0 2px 2px rgba(0, 123, 255, 0.35); }
         .ms-dues-table td.dues-val { font-weight: bold; font-size: clamp(13px, 0.85vw + 7.5px, 15.5px); text-align: right; color: #dc3545; cursor: pointer; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8), 0 1px 2px rgba(220, 53, 69, 0.25); }
-        .ms-footer-wrapper { display: flex; width: 100%; align-items: stretch; border-radius: 5px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.12); margin-top: 4px; position: relative; z-index: 1; }
+        .ms-footer-wrapper { display: flex; width: 100%; align-items: stretch; border-radius: 5px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.12); margin-top: 2px; position: relative; z-index: 1; }
         .ms-footer-label-box { background-color: #28a745; color: #ffffff; font-size: clamp(11.5px, 0.8vw + 7.5px, 14px); font-weight: bold; padding: 7px 10px; flex: 1 1 auto; min-width: 0; display: flex; align-items: center; text-align: left; letter-spacing: 0.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7), 0 2px 3px rgba(0, 0, 0, 0.6), 0 0 10px rgba(255, 255, 255, 0.5); }
         .ms-footer-amount-box { background-color: #dc3545; color: #ffffff; font-size: clamp(14px, 1vw + 9.5px, 16.5px); font-weight: bold; padding: 7px 10px; flex: 0 0 auto; min-width: 35%; text-align: right; display: flex; align-items: center; justify-content: flex-end; word-break: normal; white-space: nowrap; letter-spacing: 0.2px; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7), 0 2px 4px rgba(0, 0, 0, 0.7), 0 0 10px rgba(255, 255, 255, 0.5); }
         .drilldown-top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; padding-bottom: 6px; gap: 6px; }
@@ -292,7 +291,7 @@
         .gh-user-summary .summary {
             margin-bottom: 0;
         }
-.gh-first-word-highlight {
+        .gh-first-word-highlight {
             display: inline-block;
             background: linear-gradient(120deg, #fff176 0%, #ffd54f 100%);
             color: #111111 !important;
@@ -365,7 +364,7 @@
                                             <tbody id="ms-dues-body"></tbody>
                                         </table>
                                     </div>
-                                    <div class="ms-footer-wrapper" style="margin-bottom: 6px;">
+                                    <div class="ms-footer-wrapper" style="margin-bottom: 4px;">
                                         <span id="ms-remaining-label" class="ms-footer-label-box" style="background-color: #007bff;">In Month of total Dues</span>
                                         <span id="ms-remaining-amount" class="ms-footer-amount-box">0</span>
                                     </div>
@@ -378,8 +377,6 @@
                     </div>
                 </div>
             </div>
-
-            <div class="monthly-summary-divider"></div>
 
             <div class="fixed-header">
                 <div id="drilldown-header" class="drilldown-top-bar" style="display: none;">
@@ -1451,7 +1448,7 @@
             });
         };
 
-const ghWordColorPalette = [
+        const ghWordColorPalette = [
             { bg: 'linear-gradient(120deg, #fffde7 0%, #fff9c4 100%)', border: '#ffee58', shadow: '0 0 5px rgba(255, 249, 196, 0.7), 0 1px 2px rgba(0,0,0,0.08)' },
             { bg: 'linear-gradient(120deg, #e0f7fa 0%, #b2ebf2 100%)', border: '#80deea', shadow: '0 0 5px rgba(178, 235, 242, 0.7), 0 1px 2px rgba(0,0,0,0.08)' },
             { bg: 'linear-gradient(120deg, #fce4ec 0%, #f8bbd0 100%)', border: '#f48fb1', shadow: '0 0 5px rgba(248, 187, 208, 0.7), 0 1px 2px rgba(0,0,0,0.08)' },
@@ -1508,7 +1505,7 @@ const ghWordColorPalette = [
             return combinedContent;
         }
 
-                function formatDateToDMY(dateStr) {
+        function formatDateToDMY(dateStr) {
             if (!dateStr) return '-';
             const parts = dateStr.split('-');
             if (parts.length === 3) return `${parts[2]}-${parts[1]}-${parts[0].slice(-2)}`;
@@ -1798,7 +1795,7 @@ const ghWordColorPalette = [
                     colThreeLabel = 'Remaining Charges';
                     firstColHeader = 'Charges';
                     secondColHeader = 'Pay';
-                } else if (selectedAccount === 'Sharif A/C' || selectedAccount === 'SAJID' || selectedAccount === 'RASHID DRIVER' || selectedAccount === 'Guests House' || selectedAccount === 'Guests House') {
+                } else if (selectedAccount === 'Sharif A/C' || selectedAccount === 'SAJID' || selectedAccount === 'RASHID DRIVER' || selectedAccount === 'Guests House') {
                     colThreeLabel = 'Total Balance';
                 } else if (!isAcAccount(selectedAccount)) {
                     colTwoLabel = 'Total Return';
