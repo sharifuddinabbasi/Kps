@@ -1,4 +1,4 @@
-const CACHE_NAME = 'khan-petroleum-v6';
+const CACHE_NAME = 'khan-petroleum-v7';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
