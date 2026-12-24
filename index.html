@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Khan Petroleum Service</title>
     <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#007bff">
+    <meta name="theme-color" content="#0a1a33">
     <script>
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('sw.js');
@@ -301,6 +301,278 @@
             border: 1px solid #ffb300;
             box-shadow: 0 0 8px rgba(255, 213, 79, 0.95), 0 1px 2px rgba(0, 0, 0, 0.2);
         }
+    
+        /* ===== Premium Navy & Gold Theme (visual only) ===== */
+        :root{
+          --navy:#0a1a33; --navy2:#12294d; --gold:#e5a108; --gold2:#f6c453;
+          --ink:#16233a; --muted:#64748b; --line:#e2e8f0;
+          --green:#16a34a; --blue:#2563eb; --red:#dc2626;
+          --shadow:0 10px 30px rgba(10,26,51,.16),0 2px 6px rgba(10,26,51,.10);
+          --radius:16px;
+        }
+        html,body{
+          font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+          color:var(--ink);
+          background:
+            radial-gradient(900px 500px at 15% -10%,rgba(229,161,8,.28),transparent 60%),
+            radial-gradient(800px 500px at 110% 10%,rgba(37,99,235,.35),transparent 55%),
+            linear-gradient(160deg,#060f22 0%,var(--navy) 45%,#0d2142 100%);
+        }
+        .container{
+          background:linear-gradient(180deg,#ffffff 0%,#fbfcfe 100%);
+          padding:10px 14px 14px;
+          box-shadow:0 24px 60px rgba(0,0,0,.45),0 0 0 1px rgba(229,161,8,.35);
+          scrollbar-width:thin; scrollbar-color:var(--gold) #eef2f7;
+          animation:kpFade .55s ease both;
+        }
+        @media(min-width:920px){.container{border-radius:22px;margin:14px auto;height:calc(100vh - 28px);}}
+        .container::-webkit-scrollbar,.table-portion::-webkit-scrollbar,.selected-details-container::-webkit-scrollbar{width:8px;height:8px;}
+        .container::-webkit-scrollbar-thumb,.table-portion::-webkit-scrollbar-thumb,.selected-details-container::-webkit-scrollbar-thumb{background:linear-gradient(var(--gold2),var(--gold));border-radius:99px;}
+        .container::-webkit-scrollbar-track,.table-portion::-webkit-scrollbar-track{background:#eef2f7;}
+        @keyframes kpFade{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+        @keyframes kpShine{0%{background-position:0% 50%;}50%{background-position:100% 50%;}100%{background-position:0% 50%;}}
+
+        /* Brand header */
+        .brand-title-main{
+          background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 55%,#1b3a6b 100%);
+          color:#f6c453;
+          padding:14px 6px 12px;border-radius:var(--radius);
+          position:relative;margin-bottom:6px;
+          text-shadow:0 2px 0 rgba(0,0,0,.45),0 0 18px rgba(246,196,83,.35);
+          border:1px solid rgba(246,196,83,.45);
+          box-shadow:0 12px 28px rgba(10,26,51,.35);
+        }
+        .brand-title-main::after{
+          content:"";display:block;height:3px;width:62%;margin:4px auto 0;border-radius:99px;
+          background:linear-gradient(90deg,transparent,var(--gold),transparent);
+        }
+
+        /* Monthly summary frame -> navy/gold */
+        #monthly-summary-section{
+          background:linear-gradient(135deg,var(--gold),#b97e04 60%,var(--gold2));
+          border-radius:18px;padding:2px;box-shadow:var(--shadow);
+        }
+        .ms-border-layer-1{background:var(--navy);border-radius:16px;padding:2px;}
+        .ms-border-layer-2{background:linear-gradient(135deg,rgba(246,196,83,.9),rgba(229,161,8,.35));border-radius:14px;padding:1px;}
+        .ms-border-layer-3{background:#fff;border-radius:13px;padding:1px;}
+        .ms-border-layer-4{border:none;border-radius:12px;padding:10px 12px;background:linear-gradient(180deg,#fff,#fbfaf6);}
+        .ms-title{color:var(--navy);letter-spacing:.3px;}
+        .ms-title::before{content:"◆ ";color:var(--gold);font-size:.75em;vertical-align:2px;}
+        .ms-month-row{background:#fff8e6;border:1px dashed rgba(229,161,8,.65);border-radius:12px;padding:8px 10px;}
+        .ms-table-container{border:1px solid var(--line);border-radius:12px;overflow:hidden;}
+        .ms-dues-table-container{border:1px solid var(--line);border-radius:12px;overflow:hidden;}
+        .ms-table th{background:linear-gradient(180deg,var(--navy2),var(--navy)) !important;color:#f6c453 !important;text-shadow:none;border-color:rgba(255,255,255,.14);}
+        .ms-dues-table th{background:linear-gradient(180deg,#334155,#1e293b) !important;color:#fde68a !important;text-shadow:none;border-color:rgba(255,255,255,.14);}
+        .ms-footer-wrapper{border-radius:12px;box-shadow:0 6px 16px rgba(10,26,51,.18);}
+        .ms-footer-label-box{background:linear-gradient(90deg,#15803d,var(--green));text-shadow:0 1px 2px rgba(0,0,0,.35);}
+        .ms-footer-amount-box{background:linear-gradient(90deg,#b91c1c,var(--red));text-shadow:0 1px 2px rgba(0,0,0,.35);}
+
+        /* Fixed header / titles */
+        .fixed-header{background:transparent;border-bottom:none;padding-bottom:6px;}
+        h1{color:var(--navy);letter-spacing:.2px;}
+        h1::before{content:"◆ ";color:var(--gold);font-size:.72em;vertical-align:2px;}
+        .account-select-group label{color:var(--muted);text-transform:uppercase;letter-spacing:.6px;font-size:11px;}
+
+        /* Inputs & selects */
+        .account-select,.ms-select,.control-input,.search-box,.modal-inputs input{
+          border:1.5px solid #cbd5e1;border-radius:10px;background:#fff;color:var(--ink);
+          padding:7px 10px;transition:border-color .18s,box-shadow .18s,transform .12s;outline:none;
+        }
+        .account-select,.ms-select{font-weight:700;color:var(--navy);background:linear-gradient(180deg,#fff,#fff8e6);border-color:rgba(229,161,8,.7);}
+        .account-select:focus,.ms-select:focus,.control-input:focus,.search-box:focus,.modal-inputs input:focus{
+          border-color:var(--gold);box-shadow:0 0 0 3px rgba(229,161,8,.25);
+        }
+        .search-container{background:#fff8e6;border:1px dashed rgba(229,161,8,.7);border-radius:12px;padding:10px;}
+        .search-container.show{animation:kpFade .3s ease both;}
+
+        /* Buttons */
+        button{transition:transform .12s ease,box-shadow .18s ease,filter .18s ease;}
+        button:hover{filter:brightness(1.07);transform:translateY(-1px);}
+        button:active{transform:translateY(0) scale(.98);}
+        .search-toggle-btn{background:linear-gradient(135deg,var(--navy2),var(--navy));border:1px solid rgba(246,196,83,.55);border-radius:10px;padding:7px 16px;box-shadow:0 6px 14px rgba(10,26,51,.28);}
+        .search-toggle-btn:hover{background:linear-gradient(135deg,#1b3a6b,var(--navy2));}
+        .search-toggle-btn.active{background:linear-gradient(135deg,#b91c1c,var(--red));}
+        .search-cancel-btn,.pdf-btn{background:linear-gradient(135deg,#b91c1c,var(--red));border-radius:10px;padding:7px 14px;box-shadow:0 5px 12px rgba(220,38,38,.28);}
+        .jpg-btn{background:linear-gradient(135deg,#15803d,var(--green));border-radius:10px;padding:7px 14px;box-shadow:0 5px 12px rgba(22,163,74,.28);}
+        .pdf-btn,.jpg-btn{padding:6px 12px;}
+        .reset-filter-btn{background:#e2e8f0;color:#475569;border-radius:10px;padding:6px 10px;}
+        .reset-filter-btn:hover{background:#cbd5e1;}
+        .slip-nav-btn{border-radius:10px;background:linear-gradient(135deg,#15803d,var(--green));}
+
+        /* Summary cards */
+        .summary{gap:10px;}
+        .card{border-radius:14px;padding:10px 6px;position:relative;overflow:hidden;box-shadow:0 8px 18px rgba(10,26,51,.20);transition:transform .18s ease,box-shadow .18s ease;}
+        .card::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.28),transparent 45%);pointer-events:none;}
+        .card:hover{transform:translateY(-2px);box-shadow:0 12px 24px rgba(10,26,51,.26);}
+        .card.received-card{background:linear-gradient(135deg,#15803d,#22c55e);}
+        .card.sent-card{background:linear-gradient(135deg,#1d4ed8,#3b82f6);}
+        .card.balance-card{background:linear-gradient(135deg,#991b1b,#ef4444);}
+        .card h3{opacity:.92;letter-spacing:.8px;}
+        .card p{text-shadow:0 1px 3px rgba(0,0,0,.30);}
+
+        /* Tables */
+        .table-portion{border:1px solid var(--line);border-radius:14px;background:#fff;box-shadow:0 4px 14px rgba(10,26,51,.07);}
+        .table-portion.large-scroll,.drilldown-scroll{border:1px solid rgba(229,161,8,.6);border-radius:14px;}
+        th{background:linear-gradient(180deg,var(--navy2),var(--navy)) !important;color:#f6c453;border-color:rgba(255,255,255,.14);letter-spacing:.3px;padding-top:8px;padding-bottom:8px;}
+        td{border-color:#edf1f6;}
+        tr:nth-child(even){background-color:#f8fafc;}
+        tbody tr{transition:background-color .15s ease;}
+        tr.slip-row:hover,tr.ms-clickable-row:hover{background-color:#fff4d6 !important;}
+        td.clickable-val,.slip-link{color:#b97e04;}
+        td.clickable-val:hover{background-color:#ffedb8;}
+        .ms-table td.clickable-val,.ms-dues-table td.dues-val{color:#b91c1c !important;text-shadow:none;}
+        .status{color:var(--muted);font-style:italic;}
+
+        /* Detail panels */
+        .selected-details-container{background:linear-gradient(180deg,#fffdf5,#fff);border:1px solid rgba(229,161,8,.55);border-radius:14px;box-shadow:var(--shadow);padding:0 10px 10px;animation:kpFade .35s ease both;}
+        .selected-details-header{color:var(--navy);background:transparent;border-bottom:1px solid #f3e2b3;}
+        .selected-details-container th{top:31px;}
+        .date-badge{background:linear-gradient(135deg,var(--navy2),var(--navy));border:1px solid rgba(246,196,83,.5);border-radius:99px;padding:3px 10px;color:#fde68a;}
+        .drilldown-badge-row{border-radius:12px;box-shadow:0 6px 16px rgba(10,26,51,.18);}
+        .drilldown-badge-label{background:linear-gradient(90deg,var(--navy2),var(--navy));color:#fde68a;}
+        .drilldown-badge-amount{background:linear-gradient(90deg,#b91c1c,var(--red));}
+
+        /* Footer */
+        .footer-text{color:var(--muted);letter-spacing:.4px;}
+        .footer-text::before,.footer-text::after{content:" — ";color:var(--gold);}
+
+        /* Modal */
+        .modal-overlay{background:rgba(6,15,34,.62);backdrop-filter:blur(4px);}
+        .modal-box{border-radius:18px;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.45);border-top:4px solid var(--gold);animation:kpFade .3s ease both;}
+        .modal-box h3{color:var(--navy);}
+        .modal-btn{border-radius:11px;padding:10px 12px;}
+        .btn-all{background:linear-gradient(135deg,#15803d,var(--green));}
+        .btn-range{background:linear-gradient(135deg,var(--navy2),var(--navy));}
+        .btn-cancel{background:#e2e8f0;color:#475569;}
+
+        /* Slip viewer */
+        .slip-top-header{background:linear-gradient(90deg,var(--navy),var(--navy2));border-bottom:2px solid var(--gold);}
+        .slip-info-bar{border-bottom:2px solid rgba(229,161,8,.6);}
+        .slip-info-date{color:#b97e04;}
+        .slip-nav-bar{background:#f8fafc;}
+
+        /* Export safety: keep captured areas clean & static */
+        .export-mode-active,.ms-clean-export-active{animation:none !important;}
+        .export-mode-active *,.ms-clean-export-active *{animation:none !important;transition:none !important;}
+        .ms-clean-export-active{background:linear-gradient(135deg,var(--gold),#b97e04) !important;}
+        .export-header-title{color:var(--navy) !important;border-bottom-color:var(--gold) !important;}
+        .export-header-subtitle{border-bottom-color:var(--gold) !important;}
+        @media print{
+          html,body{background:#fff !important;}
+          .container{box-shadow:none !important;animation:none !important;}
+        }
+        @media (prefers-reduced-motion:reduce){
+          *{animation:none !important;transition:none !important;}
+        }
+
+        /* --- Mobile layout fixes (2026-12-23) --- */
+        /* 1) Title: bara, lekin poora "KHAN PETROLEUM SERVICE" aik line mein fit */
+        .brand-title-main{
+          font-size:clamp(20px,5.8vw,34px);
+          letter-spacing:0;
+          padding:6px 2px 5px;
+          width:100%;box-sizing:border-box;
+          white-space:nowrap;overflow:visible;
+        }
+        /* 2) Filter box: default Select Month nazar aaye, Date wali line neeche scroll mein chhupi ho */
+        .ms-month-row{
+          display:flex !important;flex-direction:column !important;gap:8px;
+          height:46px;max-height:46px;box-sizing:border-box;overflow-y:auto;overflow-x:hidden;
+          -webkit-overflow-scrolling:touch;
+          scrollbar-width:thin;scrollbar-color:var(--gold) #fff3d6;
+          padding:4px 8px;margin-bottom:6px;
+        }
+        .ms-month-row::-webkit-scrollbar{width:4px;}
+        .ms-month-row::-webkit-scrollbar-thumb{background:linear-gradient(var(--gold2),var(--gold));border-radius:99px;}
+        .ms-month-row::-webkit-scrollbar-track{background:#fff3d6;border-radius:99px;}
+        /* Select Month default pehle, Date wali line (From/To) neeche scroll mein */
+        .ms-month-row .filter-line:has(#ms-month-select){order:-1 !important;flex-shrink:0;}
+        .ms-month-row .filter-line:has(#from-date-filter){order:0 !important;flex-shrink:0;}
+        .ms-month-row .filter-line:has(#from-date-filter){
+          flex-wrap:nowrap;overflow-x:hidden;height:36px;align-items:center;gap:4px;
+        }
+        .ms-month-row .filter-line:has(#from-date-filter) label{flex-shrink:0;font-size:11px;}
+        .ms-month-row input[type="date"].control-input{
+          flex:1 1 0 !important;min-width:0 !important;width:auto;max-width:118px;
+          height:32px;font-size:11.5px;padding:3px 2px;box-sizing:border-box;
+        }
+        .ms-month-row .reset-filter-btn{padding:4px 6px;}
+        .ms-month-row .filter-line:has(#ms-month-select){height:36px;align-items:center;}
+        .ms-month-row .ms-select{height:32px;padding:3px 8px;}
+        .ms-month-row .reset-filter-btn{flex-shrink:0;}
+        .ms-month-row .filter-line:first-child .ms-select{min-width:0;}
+        /* 3) Account row: label + select + PDF + JPG stay on ONE row */
+        .account-select-group{flex-wrap:nowrap;gap:6px;}
+        .account-select-group label{flex-shrink:1;min-width:0;font-size:10px;letter-spacing:.2px;}
+        .account-select-group .account-select{flex:1 1 auto;min-width:0;width:auto;padding:7px 6px;font-size:13px;}
+        .account-select-group .pdf-btn,.account-select-group .jpg-btn{
+          flex-shrink:0;white-space:nowrap;padding:7px 10px;font-size:12px;
+        }
+        @media(max-width:400px){
+          .brand-title-main{font-size:5.8vw;}
+          .account-select-group label{font-size:9px;}
+          .account-select-group .pdf-btn,.account-select-group .jpg-btn{padding:7px 8px;}
+        }
+
+
+        /* Detail slide-up slow motion (2026-12-23) */
+        @keyframes kpSlideUp{from{opacity:0;transform:translateY(70px);}to{opacity:1;transform:translateY(0);}}
+        .kp-slide-up{animation:kpSlideUp 1.05s cubic-bezier(.22,.61,.36,1) both;will-change:transform,opacity;}
+        .kp-slide-up-d1{animation-delay:.12s;}
+        .kp-slide-up-d2{animation-delay:.24s;}
+        @media (prefers-reduced-motion:reduce){.kp-slide-up{animation:none !important;}}
+        #drilldown-header{scroll-margin-top:8px;}
+
+        /* Compact spacing: white space + row space half (2026-12-23) */
+        .container{padding-top:1px !important;padding-bottom:6px !important;}
+        #monthly-summary-section{margin-top:1px !important;margin-bottom:3px !important;}
+        .ms-border-layer-4{padding:5px 12px !important;}
+        .ms-header-row{padding-bottom:2px !important;margin-bottom:2px !important;}
+        .ms-month-row{margin-bottom:3px !important;}
+        .ms-table-container{margin-bottom:1px !important;}
+        .ms-dues-table-container{margin-top:4px !important;margin-bottom:2px !important;}
+        .ms-footer-wrapper{margin-top:1px !important;}
+        .ms-footer-label-box,.ms-footer-amount-box{padding-top:4px !important;padding-bottom:4px !important;}
+        th{padding-top:4px !important;padding-bottom:4px !important;line-height:1.15 !important;}
+        td{padding-top:2px !important;padding-bottom:2px !important;line-height:1.15 !important;}
+        .ms-table th,.ms-table td{padding-top:3px !important;padding-bottom:3px !important;line-height:1.15 !important;}
+        .ms-dues-table th,.ms-dues-table td{padding-top:3px !important;padding-bottom:3px !important;line-height:1.15 !important;}
+        .ms-account-subtext{margin-top:1px !important;line-height:1.1 !important;}
+        .table-portion{margin-top:3px !important;}
+        .summary{margin-bottom:3px !important;gap:4px !important;}
+        .card{padding-top:5px !important;padding-bottom:5px !important;}
+        .selected-details-container{margin-top:3px !important;padding-bottom:5px !important;}
+        .selected-details-header{padding-top:3px !important;padding-bottom:2px !important;}
+        .drilldown-top-bar{margin-bottom:3px !important;padding-bottom:3px !important;}
+        .drilldown-badge-row{margin-bottom:3px !important;}
+        .drilldown-badge-label,.drilldown-badge-amount{padding-top:3px !important;padding-bottom:3px !important;}
+        .footer-text{margin-top:8px !important;margin-bottom:5px !important;padding-bottom:5px !important;}
+        .fixed-header{padding-bottom:3px !important;}
+        .header-top,.top-action-bar,.account-select-group{margin-bottom:4px !important;}
+
+        /* Search table: pic3 jitni height, andar scroll, neeche Cancel screen par (2026-12-24) */
+        .kp-search-mode #table-container{
+          height:calc(100dvh - 175px) !important;
+          min-height:320px !important;
+          max-height:calc(100dvh - 175px) !important;
+          overflow-y:auto !important;overflow-x:auto !important;
+          flex:0 0 auto !important;-webkit-overflow-scrolling:touch;
+        }
+        @supports not (height:100dvh){
+          .kp-search-mode #table-container{height:calc(100vh - 175px) !important;max-height:calc(100vh - 175px) !important;}
+        }
+        .kp-search-mode #table-container.export-mode-active{height:auto !important;min-height:0 !important;max-height:none !important;overflow:visible !important;}
+        .kp-search-mode #main-view-table thead th{position:sticky;top:0;z-index:10;}
+        .kp-search-mode #main-view-table th{padding-top:4px !important;padding-bottom:4px !important;}
+        .kp-search-mode #main-view-table td{padding-top:3px !important;padding-bottom:3px !important;line-height:1.15 !important;}
+        .kp-search-mode #main-view-table td:nth-child(1),
+        .kp-search-mode #main-view-table td:nth-child(4){white-space:nowrap !important;}
+        .kp-search-mode #main-view-table tbody tr{height:auto !important;}
+        .kp-bottom-cancel{display:none;width:auto;margin:6px 4px 2px auto;padding:5px 12px;font-size:12px;border-radius:4px;}
+        /* Search Cancel size = Detail Cancel size, rang laal hi (2026-12-24) */
+        #search-inline-cancel-btn,#search-bottom-cancel-btn{padding:5px 12px !important;font-size:12px !important;border-radius:4px !important;width:auto !important;}
+        .kp-search-mode .footer-text{margin-top:3px !important;margin-bottom:2px !important;padding-bottom:2px !important;font-size:12px !important;}
+        .kp-search-mode .kp-bottom-cancel{display:block;}
     </style>
 </head>
 <body>
@@ -381,7 +653,7 @@
             <div class="fixed-header">
                 <div id="drilldown-header" class="drilldown-top-bar" style="display: none;">
                     <h1 id="drilldown-title">Detail.</h1>
-                    <button type="button" id="drilldown-back-btn" class="ms-back-btn" style="background-color: #6c757d; color: #fff; border: none; padding: 5px 12px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 12px;">Back</button>
+                    <button type="button" id="drilldown-back-btn" class="ms-back-btn" style="background: linear-gradient(135deg,#b91c1c,#dc2626); box-shadow: 0 5px 12px rgba(220,38,38,.28); color: #fff; border: none; padding: 5px 12px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 12px;">Close</button>
                 </div>
                 <div id="drilldown-badge" class="drilldown-badge-row" style="display: none;">
                     <div id="drilldown-badge-label" class="drilldown-badge-label">Total Expenses Month of</div>
@@ -418,7 +690,7 @@
                 </div>
                 <div id="search-container" class="search-container">
                     <input type="text" id="search-input" class="search-box" placeholder="Lafz, detail ya amount likhein...">
-                    <button type="button" id="search-inline-cancel-btn" class="search-cancel-btn">Cancel</button>
+                    <button type="button" id="search-inline-cancel-btn" class="search-cancel-btn">Close</button>
                 </div>
                 <div class="summary" id="first-summary-cards">
                     <div class="card received-card">
@@ -465,6 +737,12 @@
                 <div id="export-meta-footer" class="export-meta-footer">
                     Report Generated on: <span id="export-timestamp-span">-</span>
                 </div>
+            </div>
+
+            <button type="button" id="search-bottom-cancel-btn" class="search-cancel-btn kp-bottom-cancel">Close</button>
+
+            <div id="drilldown-bottom-cancel-wrap" style="display: none; text-align: right; margin: 6px 4px 2px;">
+                <button type="button" id="drilldown-bottom-cancel-btn" class="ms-back-btn" style="background: linear-gradient(135deg,#b91c1c,#dc2626); box-shadow: 0 5px 12px rgba(220,38,38,.28); color: #fff; border: none; padding: 5px 12px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 12px;">Close</button>
             </div>
 
             <div id="ceo-selected-details" class="selected-details-container" style="display: none;">
@@ -562,7 +840,7 @@
             <div class="modal-actions">
                 <button type="button" id="modal-btn-range" class="modal-btn btn-range">ایکپورٹ منتخب روز (Selected Range)</button>
                 <button type="button" id="modal-btn-all" class="modal-btn btn-all">ایکپورٹ تمام ڈیٹا (All Data)</button>
-                <button type="button" id="modal-btn-cancel" class="modal-btn btn-cancel">منسوخ کریں (Cancel)</button>
+                <button type="button" id="modal-btn-cancel" class="modal-btn btn-cancel">Close</button>
             </div>
         </div>
     </div>
@@ -1261,7 +1539,7 @@
                 window._isDuesDrillDown = false;
                 searchContainer.style.display = 'flex';
                 searchContainer.classList.add('show');
-                searchToggleBtnTop.innerText = 'Cancel';
+                searchToggleBtnTop.innerText = 'Close';
                 searchToggleBtnTop.classList.add('active');
                 firstSummaryCards.style.display = (accountFilter.value === 'CEO') ? 'none' : 'flex';
                 secondSummary.style.display = 'none';
@@ -2239,6 +2517,222 @@
             });
         }
         searchInput.addEventListener('input', renderData);
+    </script>
+
+    <script>
+    (function(){
+      function animateDetail(){
+        var targets=[
+          [document.getElementById('drilldown-header'),''],
+          [document.getElementById('drilldown-badge'),'kp-slide-up-d1'],
+          [document.getElementById('table-container'),'kp-slide-up-d2']
+        ];
+        targets.forEach(function(pair){
+          var el=pair[0]; if(!el) return;
+          el.classList.remove('kp-slide-up','kp-slide-up-d1','kp-slide-up-d2');
+          void el.offsetWidth;
+          el.classList.add('kp-slide-up');
+          if(pair[1]) el.classList.add(pair[1]);
+        });
+        var head=document.getElementById('drilldown-header');
+        var reduce=window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        function layoutTop(el, scroller){
+          // Layout offset (ignores the slide-up transform).
+          var top=0;
+          while(el && el!==scroller){ top+=el.offsetTop; el=el.offsetParent; }
+          return top;
+        }
+        function ensureScrollRoom(scroller, target){
+          // Root cause of the old miss: below the Detail title there is
+          // not enough content, so the browser clamped scrollTop and the
+          // title never reached the top. Add a temporary spacer at the
+          // end of the scroller so the target position is reachable.
+          var spacer=document.getElementById('kp-scroll-spacer');
+          if(!spacer){
+            spacer=document.createElement('div');
+            spacer.id='kp-scroll-spacer';
+            spacer.setAttribute('aria-hidden','true');
+            spacer.style.cssText='flex:0 0 auto;width:1px;pointer-events:none;';
+            scroller.appendChild(spacer);
+          }
+          spacer.style.height='0px';
+          var need=(target+scroller.clientHeight)-scroller.scrollHeight+12;
+          spacer.style.height=Math.max(0,need)+'px';
+        }
+        function scrollToHead(instant){
+          if(!head) return;
+          var scroller=head.closest('.container');
+          if(scroller && scroller.scrollHeight>scroller.clientHeight){
+            var target=Math.max(0, layoutTop(head,scroller)-6);
+            ensureScrollRoom(scroller,target);
+            scroller.scrollTo({top:target, behavior:(instant||reduce)?'auto':'smooth'});
+          } else {
+            // Fallback: window itself is the scroller.
+            var y=head.getBoundingClientRect().top+window.pageYOffset-6;
+            window.scrollTo({top:Math.max(0,y), behavior:(instant||reduce)?'auto':'smooth'});
+          }
+        }
+        if(head){
+          requestAnimationFrame(function(){ scrollToHead(false); });
+          setTimeout(function(){ scrollToHead(false); }, 350);
+          // Final exact correction after the slide-up animation ends.
+          setTimeout(function(){ scrollToHead(true); }, reduce?120:1300);
+        }
+      }
+      function wrap(){
+        if(typeof window.openAccountDetailsFromSummary==='function' && !window.openAccountDetailsFromSummary._kpWrapped){
+          var orig=window.openAccountDetailsFromSummary;
+          var wrapped=function(){ var r=orig.apply(this,arguments); animateDetail(); return r; };
+          wrapped._kpWrapped=true;
+          window.openAccountDetailsFromSummary=wrapped;
+        }
+      }
+      // Remove the temporary spacer when leaving the detail view.
+      var backBtn=document.getElementById('drilldown-back-btn');
+      if(backBtn){ backBtn.addEventListener('click',function(){
+        var s=document.getElementById('kp-scroll-spacer');
+        if(s) s.style.height='0px';
+      }); }
+      if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded',function(){ setTimeout(wrap,0); }); }
+      else { setTimeout(wrap,0); }
+    })();
+    </script>
+    <script>
+    /* Search / Cancel scroll behaviour (2026-12-24, user pics 1-5):
+       - Search click -> SELECT ACCOUNT row at very top (pic2), search box
+         and table below it. No auto-focus: keyboard was fighting scroll
+         and landing at pic1 (search box top, account row cut).
+       - Cancel (top, inline, or new bottom button) -> absolute top,
+         KHAN PETROLEUM SERVICE banner visible (pic5, not pic4).
+       Spacer kept during scroll (removing it mid-scroll stopped the
+       smooth scroll halfway); removed only after reaching top. */
+    (function(){
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var gen = 0;
+      function scroller(){ return document.querySelector('.container'); }
+      function spacerEl(sc){
+        var sp=document.getElementById('kp-scroll-spacer');
+        if(!sp){
+          sp=document.createElement('div');
+          sp.id='kp-scroll-spacer';
+          sp.setAttribute('aria-hidden','true');
+          sp.style.cssText='flex:0 0 auto;width:1px;pointer-events:none;';
+          sc.appendChild(sp);
+        }
+        return sp;
+      }
+      function layoutTop(el, sc){
+        var top=0;
+        while(el && el!==sc){ top+=el.offsetTop; el=el.offsetParent; }
+        return top;
+      }
+      function scrollToEl(el, instant){
+        var sc=scroller(); if(!sc||!el) return;
+        var target=Math.max(0, layoutTop(el,sc)-6);
+        var sp=spacerEl(sc);
+        var need=(target+sc.clientHeight)-(sc.scrollHeight-parseFloat(sp.style.height||0))+12;
+        sp.style.height=Math.max(0,need)+'px';
+        sc.scrollTo({top:target, behavior:(instant||reduce)?'auto':'smooth'});
+        window.scrollTo({top:target, behavior:(instant||reduce)?'auto':'smooth'});
+      }
+      function goSearch(){
+        var my=++gen;
+        var row=document.getElementById('account-select-row');
+        function pass(instant){ if(my===gen) scrollToEl(row,instant); }
+        requestAnimationFrame(function(){pass(false);});
+        setTimeout(function(){pass(false);},150);
+        setTimeout(function(){pass(true);},700);
+        setTimeout(function(){pass(true);},1400);
+      }
+      function goTop(){
+        var my=++gen;
+        var input=document.getElementById('search-input');
+        if(input) input.blur();
+        function pass(instant, done){
+          if(my!==gen) return;
+          var sc=scroller();
+          if(sc) sc.scrollTo({top:0, behavior:(instant||reduce)?'auto':'smooth'});
+          window.scrollTo({top:0, behavior:(instant||reduce)?'auto':'smooth'});
+          if(done){
+            var sp=document.getElementById('kp-scroll-spacer');
+            if(sp) sp.style.height='0px';
+            if(sc) sc.scrollTop=0;
+            window.scrollTo(0,0);
+          }
+        }
+        requestAnimationFrame(function(){pass(false);});
+        setTimeout(function(){pass(false);},200);
+        setTimeout(function(){pass(true);},700);
+        setTimeout(function(){pass(true,true);},1400);
+      }
+      function syncMode(){
+        var sc=scroller();
+        var toggleBtn=document.getElementById('search-toggle-btn-top');
+        var searching = toggleBtn && toggleBtn.innerText.trim()==='Close';
+        if(sc) sc.classList.toggle('kp-search-mode', !!searching);
+        return searching;
+      }
+      function bind(){
+        var toggleBtn=document.getElementById('search-toggle-btn-top');
+        var inlineCancel=document.getElementById('search-inline-cancel-btn');
+        var bottomCancel=document.getElementById('search-bottom-cancel-btn');
+        var input=document.getElementById('search-input');
+        if(!toggleBtn || toggleBtn._kpScrollBound3) return;
+        toggleBtn._kpScrollBound3=true;
+        /* Wrap toggle: suppress original searchInput.focus() so the
+           keyboard never opens/fights the scroll; user taps box to type. */
+        var origToggle=window.toggleSearchMode;
+        function wrappedToggle(){
+          var realFocus=input?input.focus:null;
+          if(input) input.focus=function(){};
+          try{ if(origToggle) origToggle.apply(this,arguments); }
+          finally{ if(input) input.focus=realFocus; }
+          if(syncMode()) goSearch(); else goTop();
+        }
+        window.toggleSearchMode=wrappedToggle;
+        toggleBtn.onclick=wrappedToggle;
+        if(inlineCancel) inlineCancel.onclick=wrappedToggle;
+        if(bottomCancel) bottomCancel.onclick=wrappedToggle;
+        syncMode();
+        /* Keep big-table/bottom-Cancel in sync if search is exited
+           by another route (account click, Back). */
+        document.addEventListener('click',function(){ setTimeout(syncMode,60); });
+      }
+      if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',function(){setTimeout(bind,0);});}
+      else{setTimeout(bind,0);}
+    })();
+    </script>
+    <script>
+    /* Detail view bottom Cancel (2026-12-24): same size/style/action as
+       the top Cancel button; shown only while Detail view is open. */
+    (function(){
+      function sync(){
+        var head=document.getElementById('drilldown-header');
+        var wrap=document.getElementById('drilldown-bottom-cancel-wrap');
+        if(!head||!wrap) return;
+        var open=window.getComputedStyle(head).display!=='none';
+        wrap.style.display=open?'block':'none';
+      }
+      function bind(){
+        var head=document.getElementById('drilldown-header');
+        var topBtn=document.getElementById('drilldown-back-btn');
+        var bottomBtn=document.getElementById('drilldown-bottom-cancel-btn');
+        if(bottomBtn && !bottomBtn._kpBound){
+          bottomBtn._kpBound=true;
+          bottomBtn.addEventListener('click',function(){
+            if(topBtn) topBtn.click();
+            setTimeout(sync,60);
+          });
+        }
+        if(head && window.MutationObserver){
+          new MutationObserver(sync).observe(head,{attributes:true,attributeFilter:['style','class']});
+        }
+        document.addEventListener('click',function(){ setTimeout(sync,60); });
+        sync();
+      }
+      if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',function(){setTimeout(bind,0);});}
+      else{setTimeout(bind,0);}
+    })();
     </script>
 </body>
 </html>
