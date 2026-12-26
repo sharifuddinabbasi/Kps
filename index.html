@@ -750,6 +750,10 @@
                 <button type="button" id="drilldown-bottom-cancel-btn" class="ms-back-btn" style="background: linear-gradient(135deg,#b91c1c,#dc2626); box-shadow: 0 5px 12px rgba(220,38,38,.28); color: #fff; border: none; padding: 5px 12px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 12px;">Close</button>
             </div>
 
+            <div id="account-bottom-close-wrap" style="display: none; text-align: right; margin: 6px 4px 2px;">
+                <button type="button" id="account-bottom-close-btn" class="ms-back-btn" style="background: linear-gradient(135deg,#b91c1c,#dc2626); box-shadow: 0 5px 12px rgba(220,38,38,.28); color: #fff; border: none; padding: 5px 12px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 12px;">Close</button>
+            </div>
+
             <div id="ceo-selected-details" class="selected-details-container" style="display: none;">
                 <div class="export-header-title">Accounts Details for CEO</div>
                 <div class="selected-details-header">
@@ -2733,6 +2737,167 @@
           new MutationObserver(sync).observe(head,{attributes:true,attributeFilter:['style','class']});
         }
         document.addEventListener('click',function(){ setTimeout(sync,60); });
+        sync();
+      }
+      if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',function(){setTimeout(bind,0);});}
+      else{setTimeout(bind,0);}
+    })();
+    </script>
+    <script>
+    /* Account select scroll + bottom Close (2026-12-26, user pics 1-2):
+       - Neeche se koi account select karein to Detail heading screen ke
+         top par aa jaye (pic2 jitna upar), table ke neeche Close button.
+       - Close dabane par account band (CEO par wapas) aur top wali
+         summary aa jaye.
+       Search aur summary-drilldown ke apne Close pehle se hain, un mein
+       ye button nahi dikhta. */
+    (function(){
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var gen = 0, open = false, closing = false;
+      function scroller(){ return document.querySelector('.container'); }
+      function spacerEl(sc){
+        var sp=document.getElementById('kp-scroll-spacer');
+        if(!sp){
+          sp=document.createElement('div');
+          sp.id='kp-scroll-spacer';
+          sp.setAttribute('aria-hidden','true');
+          sp.style.cssText='flex:0 0 auto;width:1px;pointer-events:none;';
+          sc.appendChild(sp);
+        }
+        return sp;
+      }
+      function layoutTop(el, sc){
+        var top=0;
+        while(el && el!==sc){ top+=el.offsetTop; el=el.offsetParent; }
+        return top;
+      }
+      function scrollToDetail(){
+        var my=++gen;
+        var head=document.getElementById('default-header-top');
+        function pass(instant, onlyNear){
+          if(my!==gen || !head) return;
+          var sc=scroller(); if(!sc) return;
+          var target=Math.max(0, layoutTop(head,sc)-6);
+          if(onlyNear && Math.abs(sc.scrollTop-target)>160) return;
+          var sp=spacerEl(sc);
+          var need=(target+sc.clientHeight)-(sc.scrollHeight-parseFloat(sp.style.height||0))+12;
+          sp.style.height=Math.max(0,need)+'px';
+          sc.scrollTo({top:target, behavior:(instant||reduce)?'auto':'smooth'});
+        }
+        requestAnimationFrame(function(){pass(false,false);});
+        setTimeout(function(){pass(false,true);},400);
+        setTimeout(function(){pass(true,true);},950);
+      }
+      function goTop(){
+        var my=++gen;
+        function pass(instant, done){
+          if(my!==gen) return;
+          var sc=scroller(); if(!sc) return;
+          if(done && sc.scrollTop>160) return;
+          sc.scrollTo({top:0, behavior:(instant||reduce)?'auto':'smooth'});
+          window.scrollTo({top:0, behavior:(instant||reduce)?'auto':'smooth'});
+          if(done){
+            var sp=document.getElementById('kp-scroll-spacer');
+            if(sp) sp.style.height='0px';
+            sc.scrollTop=0;
+            window.scrollTo(0,0);
+          }
+        }
+        requestAnimationFrame(function(){pass(false,false);});
+        setTimeout(function(){pass(false,false);},250);
+        setTimeout(function(){pass(true,true);},850);
+      }
+      function isDrilldown(){
+        var head=document.getElementById('drilldown-header');
+        return !!(head && window.getComputedStyle(head).display!=='none');
+      }
+      function isSearching(){
+        var btn=document.getElementById('search-toggle-btn-top');
+        return !!(btn && btn.innerText.trim()==='Close');
+      }
+      function sync(){
+        var wrap=document.getElementById('account-bottom-close-wrap');
+        var show=open && !isDrilldown() && !isSearching();
+        if(wrap) wrap.style.display=show?'block':'none';
+        var sc=scroller();
+        if(sc) sc.classList.toggle('kp-account-detail-mode', !!show);
+        if(!show) fitTable(true);
+      }
+      /* Guests House jaisay account mein upar extra cards aate hain, to
+         table utna chhota kar do ke neeche wala Close screen par rahe. */
+      function fitTable(clear){
+        var table=document.getElementById('table-container');
+        if(!table) return;
+        table.style.removeProperty('height');
+        table.style.removeProperty('max-height');
+        if(clear || !open || isDrilldown() || isSearching()) return;
+        if(window.getComputedStyle(table).display==='none') return;
+        var head=document.getElementById('default-header-top');
+        var btn=document.getElementById('account-bottom-close-btn');
+        if(!head || !btn) return;
+        var dist=btn.getBoundingClientRect().bottom-head.getBoundingClientRect().top;
+        var excess=dist-(window.innerHeight-14);
+        if(excess>0){
+          var h=Math.max(180, table.offsetHeight-excess);
+          table.style.setProperty('height',h+'px','important');
+          table.style.setProperty('max-height',h+'px','important');
+        }
+      }
+      function bind(){
+        var select=document.getElementById('account-filter');
+        var closeBtn=document.getElementById('account-bottom-close-btn');
+        if(!select || select._kpAccountScrollBound) return;
+        select._kpAccountScrollBound=true;
+        select.addEventListener('change',function(){
+          if(closing) return;
+          if(isDrilldown() || isSearching()){ open=false; sync(); return; }
+          open=true;
+          sync();
+          fitTable(false);
+          select.blur();
+          scrollToDetail();
+        });
+        if(closeBtn){
+          closeBtn.addEventListener('click',function(){
+            open=false;
+            if(select.value!=='CEO'){
+              closing=true;
+              select.value='CEO';
+              select.dispatchEvent(new Event('change',{bubbles:true}));
+              closing=false;
+            }
+            sync();
+            goTop();
+          });
+        }
+        /* Summary se drilldown khule to ye button chhup jaye; drilldown
+           Close (top ya bottom, bottom top ko hi dabata hai) par top
+           wali summary aa jaye. */
+        var drillBack=document.getElementById('drilldown-back-btn');
+        if(drillBack){
+          drillBack.addEventListener('click',function(){
+            open=false;
+            sync();
+            goTop();
+          });
+        }
+        var searchBtn=document.getElementById('search-toggle-btn-top');
+        if(searchBtn){
+          searchBtn.addEventListener('click',function(){
+            setTimeout(function(){
+              if(isSearching()) open=false;
+              sync();
+            },60);
+          });
+        }
+        document.addEventListener('click',function(){ setTimeout(function(){sync();fitTable(false);},60); });
+        document.addEventListener('change',function(){ setTimeout(function(){sync();fitTable(false);},60); });
+        window.addEventListener('resize',function(){ fitTable(false); });
+        var gh=document.getElementById('guests-house-user-summary');
+        if(gh && window.MutationObserver){
+          new MutationObserver(function(){ fitTable(false); })
+            .observe(gh,{childList:true,attributes:true,attributeFilter:['style']});
+        }
         sync();
       }
       if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',function(){setTimeout(bind,0);});}
