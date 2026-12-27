@@ -577,6 +577,19 @@
         #search-inline-cancel-btn,#search-bottom-cancel-btn{padding:5px 12px !important;font-size:12px !important;border-radius:4px !important;width:auto !important;}
         .kp-search-mode .footer-text{margin-top:3px !important;margin-bottom:2px !important;padding-bottom:2px !important;font-size:12px !important;}
         .kp-search-mode .kp-bottom-cancel{display:block;}
+        /* Detail table: purani 100vh-280px height se neeche khali jagah
+           reh jati thi (2026-12-27 user screenshot). Account khulne par
+           table bachi hui poori jagah le, Close button screen par rahe.
+           JS fitTable har account ke cards ke hisab se exact height deta hai. */
+        .kp-account-detail-mode #table-container.large-scroll{
+          height:calc(100dvh - 200px) !important;
+          max-height:calc(100dvh - 200px) !important;
+          margin-bottom:0 !important;
+        }
+        @supports not (height:100dvh){
+          .kp-account-detail-mode #table-container.large-scroll{height:calc(100vh - 200px) !important;max-height:calc(100vh - 200px) !important;}
+        }
+        .kp-account-detail-mode #table-container.export-mode-active{height:auto !important;min-height:0 !important;max-height:none !important;overflow:visible !important;}
     html,body{padding-top:0!important;background:#f4f6fb!important;background-image:none!important;}.container{margin-top:0!important;padding-top:5px!important;background:#f4f6fb!important;background-image:none!important;box-shadow:none!important;}
 </style>
 </head>
@@ -2823,25 +2836,38 @@
         if(sc) sc.classList.toggle('kp-account-detail-mode', !!show);
         if(!show) fitTable(true);
       }
-      /* Guests House jaisay account mein upar extra cards aate hain, to
-         table utna chhota kar do ke neeche wala Close screen par rahe. */
+      /* Detail table ko bachi hui poori jagah do (2026-12-27): pehle
+         sirf chhota hota tha jab Close screen se bahar jata, is liye
+         SAJID jaisay account mein neeche khali jagah reh jati thi.
+         Guests House jaisay account mein upar extra cards aate hain,
+         to table utna hi chhota ho jata hai ke Close screen par rahe. */
       function fitTable(clear){
         var table=document.getElementById('table-container');
         if(!table) return;
         table.style.removeProperty('height');
         table.style.removeProperty('max-height');
         if(clear || !open || isDrilldown() || isSearching()) return;
+        if(table.classList.contains('export-mode-active')) return;
         if(window.getComputedStyle(table).display==='none') return;
         var head=document.getElementById('default-header-top');
         var btn=document.getElementById('account-bottom-close-btn');
-        if(!head || !btn) return;
-        var dist=btn.getBoundingClientRect().bottom-head.getBoundingClientRect().top;
-        var excess=dist-(window.innerHeight-14);
-        if(excess>0){
-          var h=Math.max(180, table.offsetHeight-excess);
-          table.style.setProperty('height',h+'px','important');
-          table.style.setProperty('max-height',h+'px','important');
-        }
+        var sc=scroller();
+        if(!head || !btn || !sc) return;
+        var headRect=head.getBoundingClientRect();
+        var tableRect=table.getBoundingClientRect();
+        var btnRect=btn.getBoundingClientRect();
+        var above=tableRect.top-headRect.top;
+        var below=btnRect.bottom-tableRect.bottom;
+        /* Scroll ke baad heading container ke top se 6px neeche hoti hai.
+           Desktop par container screen se chhota hota hai, is liye
+           container ke neeche wale kinare ko hi had rakho, warna Close
+           button container ke andar cut jata hai. */
+        var scRect=sc.getBoundingClientRect();
+        var headTop=scRect.top+6;
+        var visibleBottom=Math.min(window.innerHeight, scRect.bottom);
+        var h=Math.max(180, Math.floor(visibleBottom-8-headTop-above-below));
+        table.style.setProperty('height',h+'px','important');
+        table.style.setProperty('max-height',h+'px','important');
       }
       function bind(){
         var select=document.getElementById('account-filter');
@@ -2854,6 +2880,8 @@
           open=true;
           sync();
           fitTable(false);
+          setTimeout(function(){fitTable(false);},450);
+          setTimeout(function(){fitTable(false);},1000);
           select.blur();
           scrollToDetail();
         });
@@ -2892,7 +2920,19 @@
         }
         document.addEventListener('click',function(){ setTimeout(function(){sync();fitTable(false);},60); });
         document.addEventListener('change',function(){ setTimeout(function(){sync();fitTable(false);},60); });
-        window.addEventListener('resize',function(){ fitTable(false); });
+        window.addEventListener('resize',function(){
+          fitTable(false);
+          /* Width badalne par upar ka layout badal jata hai aur heading
+             top se hat jati hai; Detail khula ho aur heading top ke
+             qareeb ho to use wapas top par le aao taake Close dikhe. */
+          if(open && !isDrilldown() && !isSearching()){
+            var head=document.getElementById('default-header-top');
+            if(head){
+              var top=head.getBoundingClientRect().top;
+              if(top>-40 && top<90) scrollToDetail();
+            }
+          }
+        });
         var gh=document.getElementById('guests-house-user-summary');
         if(gh && window.MutationObserver){
           new MutationObserver(function(){ fitTable(false); })
